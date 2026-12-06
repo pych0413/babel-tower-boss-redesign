@@ -1,0 +1,2051 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="color-scheme" content="dark">
+<title>巴比倫塔 Boss 重設計</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0e0c14;
+  --bg-2: #161320;
+  --bg-3: #1f1a2d;
+  --line: #352e4a;
+  --gold: #d8b45c;
+  --gold-dim: #9c7d3a;
+  --purple: #a58bd6;
+  --purple-deep: #3b2f58;
+  --text: #eee6d3;
+  --muted: #a9a0ba;
+  --c-h-bg: #5a2230;
+  --c-h-tx: #ffd9d9;
+  --c-s-bg: #4d3a1c;
+  --c-s-tx: #f3dfaa;
+  --c-n-bg: #1f1a2d;
+  --c-n-tx: #8f86a3;
+  --c-f-bg: #1f4a3d;
+  --c-f-tx: #c4efdf;
+  --serif: "Noto Serif TC", "Songti TC", "PMingLiU", "Source Han Serif TC", serif;
+  --sans: "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", "Source Han Sans TC", sans-serif;
+  --pad-l: max(16px, env(safe-area-inset-left));
+  --pad-r: max(16px, env(safe-area-inset-right));
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.7;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--gold); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 700; line-height: 1.35; margin: 0; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; }
+b, strong { font-weight: 700; }
+code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 16px; color: var(--purple); }
+
+/* top bar */
+.topbar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line);
+  padding: 6px var(--pad-r) 8px var(--pad-l);
+}
+.topbar-in { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.brand { font-family: var(--serif); font-weight: 900; color: var(--gold); font-size: 17px; line-height: 1.3; padding-top: 4px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.chip {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center;
+  min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text); text-decoration: none;
+  background: var(--bg-3);
+  white-space: nowrap;
+}
+.chip:hover { border-color: var(--gold-dim); }
+
+/* layout */
+.wrap {
+  max-width: 720px; margin: 0 auto;
+  padding: 20px var(--pad-r) 64px var(--pad-l);
+  display: flex; flex-direction: column; gap: 40px;
+}
+section { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 130px; }
+.sec-title { font-size: 26px; font-weight: 900; color: var(--gold); }
+.sub-title { font-size: 20px; color: var(--text); padding-top: 8px; }
+.lead { color: var(--muted); }
+
+/* marks */
+.mk {
+  display: inline-block; font-family: var(--sans); font-size: 16px; font-weight: 700;
+  padding: 0 8px; border-radius: 4px; line-height: 1.6; vertical-align: baseline;
+  white-space: nowrap;
+}
+.mk.own { background: var(--gold); color: #1a1405; }
+.mk.prop { background: var(--purple-deep); color: #d9ccf3; border: 1px solid var(--purple); }
+
+/* panels */
+.panel { background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.panel h3 { font-size: 20px; color: var(--gold); }
+.panel h4 { font-size: 17px; color: var(--purple); }
+.hero { background: var(--bg-2); border: 1px solid var(--gold-dim); border-radius: 6px; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; }
+.hero h1 { font-size: 30px; font-weight: 900; color: var(--gold); }
+.lines { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; counter-reset: ln; }
+.lines li { display: flex; gap: 12px; }
+.lines li::before {
+  counter-increment: ln; content: counter(ln);
+  flex: 0 0 28px; height: 28px; margin-top: 2px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--gold-dim); border-radius: 50%;
+  color: var(--gold); font-family: var(--serif); font-weight: 700; font-size: 16px; line-height: 1;
+}
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 16px;
+  background: var(--bg-3); color: var(--text);
+  border: 1px solid var(--gold-dim); border-radius: 6px;
+  font: inherit; font-weight: 500; text-decoration: none; cursor: pointer;
+}
+.btn:hover { background: var(--purple-deep); }
+
+/* tables */
+.tbox {
+  overflow-x: auto; max-width: 100%;
+  border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg-2);
+  -webkit-overflow-scrolling: touch;
+}
+table { border-collapse: collapse; width: 100%; font-size: 16px; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); line-height: 1.55; }
+thead th { background: var(--bg-3); color: var(--gold); font-weight: 700; white-space: nowrap; position: relative; }
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+tbody th { font-weight: 700; color: var(--text); background: var(--bg-2); }
+.t-wide { min-width: 640px; }
+.t-num td, .t-num th { white-space: nowrap; }
+.hint { color: var(--muted); font-size: 16px; }
+
+/* matrix */
+.matrix { min-width: 980px; }
+.matrix th, .matrix td { text-align: center; white-space: nowrap; padding: 10px 8px; }
+.matrix thead th:first-child, .matrix tbody th { position: sticky; left: 0; z-index: 2; text-align: left; background: var(--bg-3); border-right: 1px solid var(--line); min-width: 112px; white-space: normal; }
+.matrix thead th:first-child { z-index: 3; }
+.cell-H { background: var(--c-h-bg); color: var(--c-h-tx); font-weight: 700; }
+.cell-s { background: var(--c-s-bg); color: var(--c-s-tx); font-weight: 700; }
+.cell-n { background: var(--c-n-bg); color: var(--c-n-tx); }
+.cell-F { background: var(--c-f-bg); color: var(--c-f-tx); font-weight: 700; }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.legend div { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; }
+.sw { flex: 0 0 34px; text-align: center; border-radius: 4px; padding: 0 4px; font-weight: 700; }
+
+/* definition lists */
+dl.kv { margin: 0; display: grid; grid-template-columns: 1fr; gap: 10px; }
+dl.kv > div { display: flex; flex-direction: column; gap: 2px; }
+dl.kv dt { color: var(--purple); font-weight: 700; }
+dl.kv dd { margin: 0; }
+.build-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 6px 12px; margin: 0; }
+.build-grid div { display: flex; gap: 8px; }
+.build-grid dt { color: var(--gold); font-weight: 700; flex: 0 0 34px; }
+.build-grid dd { margin: 0; }
+
+/* tags */
+.tag { display: inline-block; padding: 0 8px; border-radius: 4px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+.tag.h { background: var(--c-h-bg); color: var(--c-h-tx); }
+.tag.s { background: var(--c-s-bg); color: var(--c-s-tx); }
+.tag.f { background: var(--c-f-bg); color: var(--c-f-tx); }
+
+/* boss cards */
+.cards { display: flex; flex-direction: column; gap: 12px; }
+details.boss { background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; }
+details.boss[open] { border-color: var(--gold-dim); }
+details.boss > summary {
+  list-style: none; cursor: pointer;
+  min-height: 56px; padding: 10px 16px;
+  display: flex; align-items: center; gap: 12px;
+}
+details.boss > summary::-webkit-details-marker { display: none; }
+details.boss > summary::after { content: "+"; margin-left: auto; font-family: var(--serif); font-size: 26px; line-height: 1; color: var(--gold); flex: 0 0 auto; }
+details.boss[open] > summary::after { content: "\2212"; }
+.sum-text { display: flex; flex-direction: column; min-width: 0; }
+.sum-name { font-family: var(--serif); font-weight: 900; font-size: 20px; color: var(--gold); line-height: 1.3; }
+.sum-sub { color: var(--muted); font-size: 16px; line-height: 1.4; }
+.boss-body { padding: 0 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+.portrait { background: #07060b; border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: flex; justify-content: center; }
+.portrait img { max-width: 100%; max-height: 260px; width: auto; height: auto; margin: 0 auto; object-fit: contain; }
+.bsec { display: flex; flex-direction: column; gap: 8px; }
+.bsec h4 { font-size: 17px; color: var(--purple); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.moves { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.moves li { padding: 8px 12px; background: var(--bg-3); border-radius: 6px; display: flex; flex-direction: column; gap: 2px; }
+.moves li b { color: var(--gold); }
+.ans { color: var(--purple); font-weight: 700; }
+.check { color: var(--gold); font-weight: 700; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* story lines */
+.story { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.story li { padding: 8px 12px; background: var(--bg-3); border: 1px solid var(--line); border-radius: 6px; font-family: var(--serif); font-weight: 700; }
+.story li small { display: block; font-family: var(--sans); font-weight: 400; font-size: 16px; color: var(--muted); }
+.rule { font-size: 18px; font-weight: 700; color: var(--text); background: var(--bg-3); border: 1px solid var(--gold-dim); border-radius: 6px; padding: 10px 12px; }
+
+/* questions */
+ol.qs { list-style: none; padding: 0; counter-reset: q; display: flex; flex-direction: column; gap: 12px; }
+ol.qs > li { counter-increment: q; background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+ol.qs > li::before { content: "Q" counter(q); font-family: var(--serif); font-weight: 900; color: var(--gold); font-size: 18px; }
+ol.qs ul { padding-left: 1.2em; gap: 4px; }
+
+.note details { background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; }
+.note summary { min-height: 52px; padding: 10px 16px; display: flex; align-items: center; cursor: pointer; font-family: var(--serif); font-weight: 700; color: var(--gold); }
+.note .nbody { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+footer { color: var(--muted); font-size: 16px; }
+
+@media (min-width: 720px) {
+  dl.kv { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+
+/* folds (added by _tools/restructure_page.py) */
+details.fold { background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; }
+details.fold[open] { border-color: var(--gold-dim); }
+details.fold > summary {
+  list-style: none; cursor: pointer;
+  min-height: 52px; padding: 10px 16px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  font-family: var(--serif); font-weight: 700; font-size: 18px; color: var(--text);
+}
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::after { content: "+"; margin-left: auto; font-size: 24px; line-height: 1; color: var(--gold); }
+details.fold[open] > summary::after { content: "\2212"; }
+.fbody { padding: 0 12px 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+</style>
+</head>
+<body>
+<!-- restructured: reading order + folds -->
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">巴比倫塔 Boss 重設計</div>
+    <nav class="chips" aria-label="章節">
+      <a class="chip" href="#top">一頁睇晒</a>
+      <a class="chip" href="#links">聯Boss技</a>
+      <a class="chip" href="#bosses">每隻Boss</a>
+      <a class="chip" href="#nimrod">寧錄王</a>
+      <a class="chip" href="#ask">要你決定</a>
+      <a class="chip" href="#rewards">獎勵同碎片</a>
+      <a class="chip" href="#groups">三組王</a>
+      <a class="chip" href="#matrix">克制表</a>
+      <a class="chip" href="#levels">五級難度</a>
+      <a class="chip" href="#code">新 code</a>
+      <a class="chip" href="#proofs">測試服驗證</a>
+      <a class="chip" href="#note">第二版改咗乜</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ========== 1. 一頁睇晒 ========== -->
+<section id="top">
+  <div class="hero">
+    <h1>巴比倫塔 Boss 重設計</h1>
+    <p class="hint">第二版 · 2026-12-05</p>
+    <ul class="lines">
+      <li><span>呢份係第二版建議（2026-12-05）：三輪檢查同四份修補之後重寫。全部 Boss 由技能到玩法都重新設計過，跟你嘅五級難度。</span></li>
+      <li><span>你自己定嘅部分標 <span class="mk own">你決定咗</span>，唔郁。我哋諗嘅標 <span class="mk prop">建議</span>，俾你拗。所有數字都係第一版估計，未量過。</span></li>
+      <li><span>而家乜都未起好，除咗標「你決定咗」嗰啲係已定嘅規則。</span></li>
+    </ul>
+    <h2 class="sub-title">第二版新嘢</h2>
+    <ul>
+      <li>第3組由模型重做：拉瑪什圖接名牌、洪巴巴引去撞雪松樁、塞彌拉彌斯有花裙要剪。</li>
+      <li>吉爾伽美什換咗新大招：黃金天秤・王裁（住手先贏）。帕祖祖四隻翼打得爛，莉莉圖要跑贏夢影。</li>
+      <li>每隻 Boss 喺 Lv5 多一條新規則。</li>
+      <li>新加：獎勵同五階記憶碎片、13 個測試服驗證、14 條問題。</li>
+    </ul>
+    <h2 class="sub-title">三場聯Boss戰（Lv3 起）</h2>
+    <ul>
+      <li><b>G1 吾友，與我並肩</b>（吉爾伽美什 + 恩奇都）：一定要先殺恩奇都。</li>
+      <li><b>G2 七首換七門</b>（冥后 + 七頭蛇）：蛇唔使死，佢啲頭銜住你失去嘅祝福，仲餵飽女王。</li>
+      <li><b>G3 雨與根</b>（塞彌拉彌斯 + 洪巴巴）：洪巴巴殺唔死，要引佢衝爛女王嘅花園（每個花床令女王受傷 -15%）。</li>
+    </ul>
+    <div class="btnrow">
+      <a class="btn" href="#links">聯Boss技</a>
+      <a class="btn" href="#bosses">每隻Boss</a>
+      <a class="btn" href="#nimrod">寧錄王</a>
+      <a class="btn" href="#ask">要你決定</a>
+      <a class="btn" href="#rewards">獎勵同碎片</a>
+      <a class="btn" href="#groups">三組王</a>
+      <a class="btn" href="#matrix">克制表</a>
+      <a class="btn" href="#levels">五級難度</a>
+      <a class="btn" href="#code">新 code</a>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 4. 聯Boss技 ========== -->
+<section id="links">
+  <h2 class="sec-title">聯Boss技</h2>
+  <p>你嘅規則 <span class="mk own">你決定咗 2026-12-05</span>：第30層 Boss 喺最後形態 / 階段，召喚佢嘅守護神獸（同組第20層 Boss）一齊打；有一小段劇情，同特別玩法（你嘅例子：恩奇都要先死，吉爾伽美什先殺得）。</p>
+  <p>以下全部係 <span class="mk prop">建議</span>。</p>
+
+  <div class="tbox" tabindex="0" role="region" aria-label="三場聯Boss戰一覽，可以左右掃">
+    <table class="t-wide">
+      <thead><tr><th>聯Boss</th><th>一句規則</th><th>玩家要做咩</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">G1 吾友，與我並肩</th><td><b>殺先後次序</b>：恩奇都要先死吉爾伽美什先死到（你嘅例子）；拆開打就弱啲</td><td>將佢哋拉開，先殺神獸，之後王裁決嗰陣停手</td></tr>
+        <tr><th scope="row">G2 七首換七門</th><td><b>可選寶庫</b>：蛇唔使死；佢啲頭銜住你失去嘅祝福，同時餵飽女王</td><td>揀：硬撼女王嘅回血，定剪頭搶返祝福</td></tr>
+        <tr><th scope="row">G3 雨與根</th><td><b>駕馭神獸</b>：洪巴巴殺唔死；佢嘅衝撞踩爛保護女王嘅花園</td><td>引神獸衝過花床，之後喺雨池入面燒女王</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">三場身體都唔同：G1 完整夥伴、G2 靜止嘅頭、G3 衝鋒傀儡。</p>
+
+  <div class="panel">
+    <h4>三場共通</h4>
+    <ul>
+      <li><b>觸發</b>：英雄最後階段（吉爾伽美什 25%、冥后 28% 即第七道門、塞彌拉彌斯 25%）。</li>
+      <li><b>劇情時間預算</b>：一句 15 至 25 字約要 2.5 秒。G1 / G2 / G3：受保護 BREAK 8 秒，入面 1 至 3 句（每句 2.5 秒，標題加字幕）；變體對白用 actionbar 字幕喺神獸 4 秒到場緩衝入面出，死亡對白喺事件時出。Lv5 寧錄王形態 3：BREAK 10 秒，入面 1 至 4 句。</li>
+      <li>BREAK 期間：冇人出招，已畫嘅預警完咗或者淡出，冇人受傷或者打傷害，神獸喺同色光柱下升起。BREAK 時間唔計入狂暴、階段時鐘、集氣。你喺較早一局睇過嘅劇情播短版（第 1、3 句，5 秒）。呢啲秒數係第一版估計：喺 clone 用碼錶讀出嚟。</li>
+      <li><b>聯Boss階段長度目標</b>：約 <b>45 至 70 秒</b>（單人，你嘅快裝備 = 45 秒完；一般玩家長啲）。而家節奏下，Lv3 第30層最後 25% 約 22 至 25 秒，所以每個聯Boss加約 25 至 35 秒。</li>
+      <li><b>神獸血量，同一級入面每個變體都一樣</b>（英雄最大血量嘅一個百分比，再乘級別同人數倍數）。變體只係招式組唔同，血量唔同，咁早見到神獸就唔會令呢級易過下一級（不過喺同一級入面，佢真係令嗰場聯Boss易少少：睇下面張表）。</li>
+      <li><b>神獸到場緩衝</b>：頭 4 秒打佢唔傷。</li>
+      <li><b>身體</b>：神獸第一版用 part（<code>api.part</code>）加腳本招式，寫喺一個登記咗嘅 kind 入面；G1 完整恩奇都係第二隻 Boss 身體（B8，同寧錄王獅子同一份工）。</li>
+    </ul>
+    <h4>邊個變體出現（Q2）</h4>
+    <div class="tbox" tabindex="0" role="region" aria-label="變體表，可以左右掃">
+      <table class="t-wide">
+        <thead><tr><th>級</th><th>呢局第20層見過嘅神獸</th><th>變體</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Lv3</th><td>一定係佢自己嘅神獸（組固定）</td><td><b>已自由</b>（記得你：少一個機制、有自己對白）</td></tr>
+          <tr><th scope="row">Lv4 / Lv5</th><td>英雄自己嘅神獸</td><td><b>已自由</b>（用 Lv4/5 倍數）。<b>直接講：呢個係抽中嘅細獎勵。</b>同一級入面，第20層見過英雄自己嘅神獸，呢場聯Boss就少一個機制（血量、倍數同被鎖住版一樣）。我哋當佢係「佢記得你」嘅回報；想兩個變體一樣，Q2 (a) 有得揀。</td></tr>
+          <tr><th scope="row">Lv4 / Lv5</th><td>另一隻神獸</td><td><b>被鎖住</b>（全套）+ 2 秒橫幅講明規則；旁白：「被石板鎖住的守衛，聽見主人的呼喚。」</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>英雄永遠召<b>佢自己</b>嘅神獸；喺第20層見到另一隻唔會出現（冇交叉配對）。</p>
+  </div>
+
+  <article class="panel">
+    <h3>G1 吾友，與我並肩（吉爾伽美什 + 恩奇都）</h3>
+    <p class="rule">規則：恩奇都一定要比吉爾伽美什先死；兩隻拆開打就弱啲。（你自己嘅例子）</p>
+    <h4>劇情（25% BREAK）</h4>
+    <ol class="story">
+      <li>吉爾伽美什：「……夠了。這一戰，我不再一個人。」</li>
+      <li>旁白：「泥土從塔底湧上，一個有角的身影站了起來。」<small>已自由版：「那個已經自由的泥人，聽見了朋友的呼喚。」</small></li>
+      <li>吉爾伽美什：「來吧，吾友。攀登者——先越過他，才輪到我。」</li>
+      <li>恩奇都死時，吉爾伽美什：「……你又先走一步了。等我。」<small>已自由版用現成另一句：「他先走了嗎……那我也該走了。」</small></li>
+      <li>恩奇都由始至終唔講嘢（出處：故事嘅聲音規則，獸唔講嘢，只有旁白加一聲吼）。</li>
+    </ol>
+    <h4>點玩</h4>
+    <ul>
+      <li><b>不滅王誓</b>（你嘅例子）：恩奇都未死，吉爾伽美什血量唔會跌穿 5%；兩人之間有一條金光束連住。</li>
+      <li><b>恩奇都連結血量：吉爾伽美什最大血量嘅 30%</b>（每個變體一樣），人數按 Boss 血量嘅方式加。Lv3 快裝備約 1.1 %/秒，專心打約 27 秒，同契期間更耐。王由 25% 打去 5% 約 18 秒。</li>
+      <li><b>同契</b>：兩人企喺 8 格內，雙方受傷 -50%，光束變粗。每 15 秒恩奇都衝返向王（野性衝撞帶，顯示 44 tick），所以「拉開佢哋」會重覆。4 人或以上同契距離 10 格。</li>
+      <li><b>悲痛窗口</b>：恩奇都死後 20 秒，吉爾伽美什受傷 x1.3，但出招間隔 x0.7（出招快咗）；佢嘅 5% 下限消失。</li>
+      <li>合招：<b>王與獸</b>（恩奇都衝一條帶，1 秒後寶門喺同一條帶射落嚟：橫移走）；<b>擲王</b>（恩奇都將吉爾伽美什掟向一個被標記嘅玩家：散開）。</li>
+      <li><b>預計長度</b>（Lv3 單人快裝備）：4 秒緩衝 + 27 至 35 秒打恩奇都 + 約 18 秒打王 = <b>50 至 57 秒</b>；一般玩家 60 至 80 秒。</li>
+      <li><b>聯合大招 天地同契</b>：石牛先壓落，之後裁決：打爛恩奇都 3 塊符文板（石牛降到 12%），<b>同時</b>喺裁決入面對王冇直接命中（劍降到 12%），兩半各自計。「打獸，不打王。」</li>
+      <li>初稿嘅泥金之雨（有柱影安全位嘅寶庫）仍然刪咗：一場戰鬥第三種「安全位」形狀太多，遮擋屬於阿薩格。</li>
+    </ul>
+    <h4>已自由 vs 被鎖住</h4>
+    <ul>
+      <li><b>已自由</b>：冇泥身；擒抱預警 +10 tick。</li>
+      <li><b>被鎖住</b>：泥身一次，喺佢連結血量一半時出（2 塊碎塊，最多回佢連結血量 8%）；野性開住；佢死時吉爾伽美什喺悲痛窗口額外 +25% 傷害。</li>
+    </ul>
+    <h4>單人 vs 組隊</h4>
+    <ul>
+      <li><b>單人</b>：吉爾伽美什退到場邊嘅門王座（X 軸尾），淨係放直線、寶庫同架勢；你拖走恩奇都。反擊只答打王嘅攻擊。</li>
+      <li><b>組隊</b>：一個坦克頂住恩奇都，其餘打吉爾伽美什。</li>
+    </ul>
+  </article>
+
+  <article class="panel">
+    <h3>G2 七首換七門（冥后 + 七頭蛇）</h3>
+    <p class="rule">規則：蛇唔使死；佢啲頭銜住你失去嘅祝福，同時餵飽女王。</p>
+    <h4>劇情（28% BREAK，第七道門嘅守門者要劇情後先出）</h4>
+    <ol class="story">
+      <li>冥后：「穆什瑪赫，看門的時辰到了。」</li>
+      <li>旁白：「冥土裂開，七條頸從門後升起，每張口裡都銜著一道被奪走的光。」</li>
+      <li>冥后：「你們在門前交出的東西，牠替我收著。」</li>
+      <li>已自由版：冥后：「你們砍過牠一次。牠記得每一刀。」</li>
+      <li>冥后死時：「……門，終於可以關上了。」蛇沉返落去。</li>
+    </ol>
+    <h4>點玩</h4>
+    <ul>
+      <li>蛇盤喺場邊做 part。頭數 = 2 + 你哋失敗咗嘅門數，最少 3、最多 7（單人最多 4）。失敗第七道門即場加一個頭。每個被封嘅祝福會擺喺一個頭嘅口入面（物品展示）。</li>
+      <li><b>過路費</b>：每 5 秒佢飲一啖蛇，每個活頭令佢回最大血量 0.75%。</li>
+      <li><b>斬頭同燒</b>：每個頭係一個 part（佢最大血量嘅 2%），斬咗留一個斷頸；企喺度燒 20 tick（已自由）/ 30 tick（被鎖住），燒嗰個人攞返嗰個頭嘅被封祝福（新做：解封一個），而且嗰個頭嘅過路費停。</li>
+      <li><b>選擇係真嘅</b>（Lv3 單人快裝備、4 個頭）：唔理蛇 → 佢每秒回 0.6%，你每秒約 1.1% → 佢嘅 28% 要約 <b>55 秒</b>，冇祝福返，最後儀式 2 個圈。斬晒四個頭 → 每個約 6 秒 = 24 秒，之後約 25 秒打佢 = 約 <b>49 秒</b>，祝福返晒。時間差唔多；風險（貼近蛇盤）對回報（祝福、更多安全圈）。</li>
+      <li><b>最後儀式安全圈</b>：max(2, 燒咗嘅斷頸數 + 1)。燒咗嘅斷頸先做圈；唔夠嘅圈放喺活頭下巴下面（下巴發青光，半徑 3）。未燒第一個之前永遠有 2 個。</li>
+      <li>合擊：蛇沿住女王嘅死亡箭線噴三頭吐息；冥界開門時，每個活頭由下巴加一條幼身嘅靈魂洪流光束。</li>
+      <li>最平嘅一場，因為蛇唔使自己嘅 scheduler；起 code 最先做呢場。</li>
+    </ul>
+    <h4>已自由 vs 被鎖住</h4>
+    <ul>
+      <li><b>已自由</b>：頭數由 1 + 失敗門數起，但最少 3；燒 20 tick；第20層打爛過嘅頭顯示成死斷頸，唔計。</li>
+      <li><b>被鎖住</b>：最少 3 個頭，燒 30 tick，尾巴每 12 秒橫掃一次（後面扇形）。</li>
+    </ul>
+    <h4>單人 vs 組隊</h4>
+    <ul>
+      <li><b>單人</b>：最多 4 個頭（見上面）。</li>
+      <li><b>4 人以上</b>：多一個頭；兩個人燒同一個斷頸，15 tick 燒完。</li>
+    </ul>
+  </article>
+
+  <article class="panel">
+    <h3>G3 雨與根（塞彌拉彌斯 + 洪巴巴）</h3>
+    <p class="rule">規則：用神獸做工具；洪巴巴殺唔死，佢嘅衝撞會踩爛保護女王嘅花園。</p>
+    <h4>劇情（25% BREAK）</h4>
+    <ol class="story">
+      <li>塞彌拉彌斯：「洪巴巴……雨還未來，我的花園不能枯。」</li>
+      <li>旁白：「雪松林深處，一聲不屬於人間的長嘯回應了她。」</li>
+      <li>塞彌拉彌斯：「替我守住這片土，一寸也別讓他們踏過。」</li>
+      <li>已自由版旁白：「它記得你的刀。可是花園的根，仍纏著它的腳。」</li>
+      <li>塞彌拉彌斯死時：「……下雨了。原來，是花園被踏碎的那一刻。」</li>
+    </ol>
+    <h4>點玩（第20層你學咗引佢撞雪松樁，呢度花床就係樁）</h4>
+    <ul>
+      <li><b>花園庇護</b>：每個活住嘅花床令塞彌拉彌斯受傷 <b>-15%</b>，最多計 4 個（地板 x0.40）；單人最多計 3 個（地板 x0.55）。</li>
+      <li><b>紮根花床</b>：呢個階段花床一定要踩爛先消失。花床來源：(1) 佢開花（每個未剪嘅花苞一個，所以剪花苞仍然有用）；(2) <b>根湧</b>：每 10 秒生 1 個花床（組隊 1 + 人數/2，捨去），出現前 40 tick 顯示。同時最多 3 個（單人）、4 + 人數/2（組隊）；滿咗根湧跳過。喺聯Boss入面，紮根花床同雨池就係戰鬥目標：用呢個上限，唔用滯留區域 4 個預算（其他滯留區域仍用）。</li>
+      <li><b>踏碎花園</b>（新做：踩踏掛鉤）：只有洪巴巴嘅衝林帶同雪松踏圈踩得爛花床。踩爛咗變<b>雨池</b>（半徑 3、8 秒、藍綠光柱）：企喺入面嘅人打出傷害 +10%。</li>
+      <li><b>洪巴巴</b>淨係用衝林（每 8 秒）同雪松踏（每 12 秒）。佢殺唔死；每打走佢第20層最大血量 5% = 暈 1 秒（最多每 6 秒一次），所以你可以拉住佢，對準一個花床。</li>
+      <li><b>喺洪巴巴身上放 DoT 有用</b>：佢帶住 DoT 嗰陣，踩踏帶闊 +50%。</li>
+      <li><b>佢嘅大招</b>：巴比倫枯雨照樣播足；洪巴巴喺中間立起，企喺佢身下算多一朵白花（記得第20層嘅抱住）。</li>
+      <li><b>已自由</b>：半透明殘影，唔咆哮；50% 衝撞會自己轉向目標最近嘅花床。<b>被鎖住</b>：光輝亮住，每 15 秒咆哮；冇被封口嘅咆哮喺佢嘅圈下面生一個花床，被封口嘅咆哮冇事。</li>
+      <li><b>單人</b>：每次衝撞都瞄準你，踩踏帶闊 1.5 倍，3 個花床計。預計 Lv3 呢個階段約 <b>35 至 60 秒</b>（4 至 7 次衝撞）。<b>組隊</b>：每 15 秒輪流一個鹿角印（鹿角光束指向一個玩家），洪巴巴只瞄準持印人；六人時護盾約 x0.55 至 0.70。</li>
+      <li>呢場係唯一冇得殺神獸嘅聯Boss戰，係特登嘅（Q1）。</li>
+    </ul>
+  </article>
+
+  <div class="panel">
+    <h4>點解三場夠唔同</h4>
+    <p>G1 係<b>殺先後次序</b>（集火神獸）；G2 係<b>冒險取捨</b>（神獸係可選嘅戰利品）；G3 係<b>駕馭神獸</b>（神獸係你瞄準嘅武器）。三場用三種身體：G1 完整夥伴、G2 靜止頭、G3 衝鋒傀儡。</p>
+  </div>
+</section>
+
+<!-- ========== 5. 每隻 Boss ========== -->
+<section id="bosses">
+  <h2 class="sec-title">每隻 Boss <span class="mk prop">建議</span></h2>
+  <p>每隻由「佢第一次可以出現嘅級」開始寫。除咗標明新嘅，招式都用現有 kernel 種類。階段血量、招式、招牌、大招全部係建議。大招判定贏咗：傷害變約 12%，唔會取消，特效一定播同埋留喺玩家視線入面 <span class="mk own">你決定咗 2026-12-03</span>。每隻都有一種判定，冇兩場收尾一樣。</p>
+  <p class="hint">模型：十一隻 Boss 嘅 replica 方塊模型而家做緊（你揀咗 STRONG 標準，約 2000-2500 方塊）。將每隻放入遊戲做 entity 係另一份工（M1）。entity 未到之前，Boss 用而家嘅身體（冇身體就用原版替身），靠模型骨頭嘅展示（帕祖祖嘅翼、洪巴巴嘅符文、恩奇都嘅板、七頭蛇嘅頭）暫時用固定位置。</p>
+  <p class="hint">場地：每隻 Boss 有自己配合性格嘅浮島 <span class="mk own">你決定咗 2026-12-03 08:51 UTC</span>。下面所有距離都係通用場地嘅第一版估計，要由場地錨點讀，唔係常數。所有場地都唔改方塊，全部係展示加粒子。</p>
+
+  <div class="tbox" tabindex="0" role="region" aria-label="每隻 Boss 判定類型，可以左右掃">
+    <table class="t-wide">
+      <thead><tr><th>Boss</th><th>大招判定</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">帕祖祖</th><td>喺打爛咗嘅翼下風位嘅平靜風眼入面避（賺返嚟）</td></tr>
+        <tr><th scope="row">拉瑪什圖</th><td>接：企喺自己名牌跌落嘅位置，按次序接</td></tr>
+        <tr><th scope="row">莉莉圖</th><td>跑贏自己嘅夢影</td></tr>
+        <tr><th scope="row">阿薩格</th><td>遮擋：企喺石像影入面</td></tr>
+        <tr><th scope="row">恩奇都</th><td>集火：打爛 3 塊符文板</td></tr>
+        <tr><th scope="row">七頭蛇</th><td>早前賺返嚟：燒咗嘅斷頸唔射，加暗色安全扇形</td></tr>
+        <tr><th scope="row">洪巴巴</th><td>抱住：企喺佢身下（暗符文令圈變大）</td></tr>
+        <tr><th scope="row">吉爾伽美什</th><td>克制：裁決期間對佢冇直接命中（住手）</td></tr>
+        <tr><th scope="row">冥后</th><td>早前賺返嚟：贏咗嘅門嘅拱門後面嘅平靜扇形</td></tr>
+        <tr><th scope="row">塞彌拉彌斯</th><td>帶住：由花裙剪落嘅白花變成雨傘</td></tr>
+        <tr><th scope="row">寧錄王</th><td>打爛 3 塊基石 <span class="mk own">你決定咗</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="toolbar" id="bossbar"></div>
+
+  <div class="cards">
+
+  <details class="boss" id="b-pazuzu" open>
+    <summary><span class="sum-text"><span class="sum-name">帕祖祖 Pazuzu</span><span class="sum-sub">第10層 · 魔 · 熱風之王</span></span></summary>
+    <div class="boss-body">
+      <div class="portrait"><img src="img/pazuzu.jpg" alt="帕祖祖正面" loading="lazy"></div>
+      <div class="bsec">
+        <h4>身份</h4>
+        <p>四翼獅面惡魔，鳥腳蠍尾，金色尾刺。佢管熱風：<b>每隻翼就係一個風向</b>。打爛一隻翼，嗰個風就冇咗；你打得越好，戰鬥越平靜。（模型：16 條翼骨 = 四隻翼，上下左右；尾 1 至 3 加尾刺；胸口寶石。）</p>
+      </div>
+      <div class="bsec">
+        <h4>核心規則：四翼 <span class="mk prop">新做 S</span></h4>
+        <ul>
+          <li>每隻翼係血條槽 1 嘅一個 part（4 粒點），管一個方向：左上 = 北、右上 = 東、右下 = 南、左下 = 西（島嘅長軸係 X，東西風係長而強嗰兩個）。</li>
+          <li>每隻翼血量係佢最大血量 6%；打翼嘅傷害 50% 同時傳去佢本身，所以唔會白打。</li>
+          <li>翼只喺<b>露出</b>時受傷：(a) 而家吹緊嘅翼（發金光、羽毛張開；遠程隨時打得到）；(b) 佢俯衝後企喺地 3 秒，四隻翼全部露出，翼傷害 x2。</li>
+          <li>打爛嘅翼爆成金沙噴泉（6 格光柱，2 秒），變暗掛低，粒點變灰，佢嘅風由四翼風陣消失。旁白一次：「一道熱風斷了。」</li>
+          <li>佢永遠留最後一隻翼（粒點顯示鎖）。</li>
+          <li>帕祖祖而家浮喺 1.6 高，近戰已經打到佢身體；浮高唔變（唔加新近戰懲罰）。俯衝窗口嘅價值而家係打翼。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>克制</h4>
+        <dl class="kv">
+          <div><dt><span class="tag h">重克</span></dt><dd>SU（Lv2 起）：瘟疫印會跳去 3 格內任何身體，包括召喚物（新做：Boss 打召喚物，B6）。你控制嘅答案：一個印最多跳 3 次（每跳一條綠沙線）；<b>/tower recall</b> 清走：召回嘅召喚物冇咗印，5 秒內免疫瘟疫（召回而家係買嘅 S_RECALL：Q14）；成員或召喚物收到任何清除都清走印；或者自己殺咗綠印召喚物。</dd></div>
+          <div><dt><span class="tag s">輕克</span></dt><dd>AR（Lv2 起）：逆風射出嘅箭同法術投射物 -30%。應對：地上箭咀提早 40 tick 顯示下一個風向，順風射或者打爛嗰隻翼。HT：風將你吹入佢嘅圈；應對：打爛推你嗰隻翼。</dd></div>
+          <div><dt><span class="tag f">有利</span></dt><dd>TB、2H（俯衝窗口打翼 x2）、SP（清除令瘟疫消失）。</dd></div>
+        </dl>
+      </div>
+      <div class="bsec">
+        <h4>階段</h4>
+        <ul>
+          <li>P1：100% 至 50%。</li>
+          <li>P2：50% 至 0%，開場放蝗群，風喺未打爛嘅翼之間轉向快一倍。</li>
+          <li>Lv3 起：P3 喺 20%，所有未斷嘅翼同時向中心吹（仍然冇傷害）。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招式</h4>
+        <ul class="moves">
+          <li><b>蠍尾刺</b>（line）尾刺發金光，14 格直刺。<span><span class="ans">應對：</span>橫移。</span></li>
+          <li><b>熱風環</b>（ring）翼張開，向外一圈沙浪，每隻斷翼嗰邊有一個缺口。<span><span class="ans">應對：</span>行入缺口。</span></li>
+          <li><b>俯衝</b>（slam + 餘震）一個玩家腳下出圈；佢落地後留喺地面 3 秒（打翼窗口）。</li>
+          <li><b>瘟疫印</b>（marks + 慢）3 格內擴散，一個印最多跳 3 次。<span><span class="ans">應對：</span>散開。</span></li>
+          <li><b>蝗群</b>（adds）3 至 4 隻蝗蟲，範圍傷害好快殺晒。</li>
+          <li><b>熱風雨</b>（zones）沙池。由 Lv2 起。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招牌機制：四翼風陣</h4>
+        <p>升級嘅 <code>windField</code>：吹緊嗰隻翼發光；40 tick 前先出方塊箭咀；風只會推唔會傷，但會將你推入佢嘅圈。淨係未斷嘅翼參與。</p>
+      </div>
+      <div class="bsec">
+        <h4>大招：蝗天熱風</h4>
+        <p>天色變黑成赭色。每隻未斷翼嘅羅盤方位，喺場邊升起一支<b>沙龍捲柱</b>：20 格高、旋轉嘅傾斜沙色方塊展示加金色核心光束，周圍蝗群（粒子，填空）。龍捲柱向內螺旋行 6 秒，沿路每 0.5 秒一下脈衝。佢頭頂尾刺變成一條金色<b>天槍</b>：3 格闊光束，成個施放期間直插中心。最後龍捲柱同天槍相遇，爆成 30 格沙浪衝擊環加金閃。</p>
+        <p><span class="check">判定：喺打爛咗嘅翼下風位避（賺返嚟）</span>。每隻斷翼，喺場邊同嗰隻翼相反方向有一個平靜風眼（半徑 4、淡金環、嗰邊冇龍捲柱）。企喺入面：12%。風眼唔郁。一隻翼都冇斷：一個細風眼（半徑 2.5），喺離血量最低嗰隻翼最遠嘅場邊，所以判定永遠唔係空，只係難啲。龍捲柱同天槍由每個風眼都睇得到（風眼喺場邊，向內望）。</p>
+      </div>
+      <div class="bsec">
+        <h4>各級變化</h4>
+        <ul>
+          <li>Lv1：冇熱風雨，冇投射物減傷，瘟疫唔跳召喚物。翼同風眼開住（教「打爛一個部位改變戰鬥」）。</li>
+          <li>Lv2：全套。</li>
+          <li>Lv3+：P3；人類大招。</li>
+          <li>Lv5：<b>雙風</b>：兩隻相對嘅未斷翼同時吹，將玩家擠上一條橫過場地嘅線；每隻打爛嘅翼殺咗佢嗰半。</li>
+          <li>組隊：翼血量跟 Boss 血量加；瘟疫跳得更重要；風眼每個仍然半徑 4，可以共用。</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="boss" id="b-lamashtu">
+    <summary><span class="sum-text"><span class="sum-name">拉瑪什圖 Lamashtu</span><span class="sum-sub">第10層 · 魔 · 刻名嘅老婦</span></span></summary>
+    <div class="boss-body">
+      <div class="portrait"><img src="img/lamashtu.jpg" alt="拉瑪什圖正面" loading="lazy"></div>
+      <div class="bsec">
+        <h4>身份</h4>
+        <p>駝背獅頭老婦，鳥爪，紅綠破衣。長耳掛住骨符文牌，腰間兩個綠色熱病瓶，仲有骨同牌砌嘅鏈腰帶。佢專揀最弱嗰個刻咒，憎護身符。呢度咒就係<b>名</b>：佢由耳上扯一塊牌，刻你個名然後擲出去。接住自己個名，就變成你嘅護身符；俾佢碎咗，咒就喺你身上。成場戰鬥就係「望天，睇你個名」。</p>
+      </div>
+      <div class="bsec">
+        <h4>克制</h4>
+        <dl class="kv">
+          <div><dt><span class="tag h">重克</span></dt><dd>LE：佢嘅瓶出<b>熱病</b>：離開熱病區後 6 秒受療 -50%、吸血失效（新做：減回血，測試服驗證 4；唔得就改「受傷 +X%」）。全塔淨係佢一個減回血。答案：接住一塊牌 = 護符，清走熱病兼 10 秒免疫。單人都得。</dd></div>
+          <div><dt><span class="tag s">輕克</span></dt><dd>GC：每塊漏咗嘅牌俾一層咒（佢嘅傷害 +10%，最多 3 層）；答案：接，之後接一次清晒。HT：50 tick 內要行 8 至 14 格；答案：企近中心，牌永遠唔會落到離中心 14 格外。SP：回血俾熱病削；答案：接牌清走。</dd></div>
+          <div><dt><span class="tag f">有利</span></dt><dd>DOT：<b>塗名</b>：佢刻字（40 tick 引導）時，DoT 傷害對塗花嗰塊牌計雙倍；塗咗嘅牌 70 tick 落喺半徑 4 嘅圈，唔係 50 tick 半徑 2.5（新做 M：傷害類型偵測，測試服驗證 1）。任何流派只要喺引導入面打佢最大血量 4% 都塗到；DOT 係邊閃邊塗。AR：佢地上慢，每個落點射緊都夠得到。</dd></div>
+          <div><dt>淨係組隊</dt><dd>鷹爪撲打<b>離任何隊友最遠嗰個成員</b>（佢獵殺獨自遊蕩嘅人）。單人就打你，佢單人嘅招式冇一樣靠選擇器。（初稿「最大血量最低」選擇器刪咗。）</dd></div>
+        </dl>
+      </div>
+      <div class="bsec">
+        <h4>階段</h4>
+        <ul>
+          <li>P1：100% 至 50%：一隻耳，每 20 秒（Lv3 10 秒）刻一次。</li>
+          <li>P2：50% 至 0%，開場<b>剝牌</b>：佢紅光爆開扯第二隻耳嘅牌；由而家每次擲兩個瓶。</li>
+          <li>Lv3 起 P3：20%，開場<b>飲瓶</b>：佢飲晒兩個瓶，熱病光環半徑 5 圍住佢直到戰鬥完（近戰除非拎住護符否則中熱病）。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招式（5 個）</h4>
+        <ul class="moves">
+          <li><b>撕喉</b>（cone 100°、7 格、30 tick）爪揮。<span><span class="ans">應對：</span>行去後面或者行出去。</span></li>
+          <li><b>鏈圈</b>（annulus 內徑 3、闊 7、40 tick）佢甩骨鏈腰帶；沿鏈嘅符文牌發紅光。貼住佢（3 格內）或者離 10 格外安全。近戰窗口。</li>
+          <li><b>熱病瓶</b>（zones 半徑 3.5、8 秒；P1 兩個、P2 四個）瓶以展示物品拋弧線，綠色拖尾，喺綠光柱下落地；入面 = 傷害加熱病。</li>
+          <li><b>鷹爪撲</b>（slam + 餘震環）跳向一個玩家（組隊：落單嗰個）；中咗纏根 20 tick。</li>
+          <li><b>咒囈</b>（marks 半徑 2.5 + 慢 30%、36 tick）每個玩家腳下一個圈。<span><span class="ans">應對：</span>散開。</span>每個留一個紅色字形展示，2 秒淡出。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招牌機制：刻名 <span class="mk prop">新做 M</span></h4>
+        <p>kind <code>tile_catch</code>。佢企定，扯一塊牌（1.5 格巨牌展示，喺手上旋轉），紅色文字展示寫上目標個名，40 tick 引導（塗花窗口）。佢將牌拋高：紅光柱標記落點（半徑 2.5，50 tick 後跌；塗咗嘅半徑 4 / 70 tick）。被點名嘅玩家企喺圈入面，落地嗰刻就<b>接到</b>：變成 10 秒繞住佢嘅護符（清走熱病、免疫熱病、佢下一下打佢 -40%），而佢受傷 x1.2 維持 6 秒。漏咗：牌爆成紅光，目標得一層咒，加每秒 2% 最大血量維持 5 秒。組隊：名輪流，4 人以上一次刻兩塊。單人：一塊，落點離玩家最少 6 格。</p>
+      </div>
+      <div class="bsec">
+        <h4>大招：千咒落</h4>
+        <p>佢扯晒兩隻耳剩低嘅牌；最多 12 塊牌噴成紅綠柱，掛喺場地上方 15 格成一個環，每塊有發光嘅名。60 tick 前搖之後，佢哋<b>一塊接一塊喺 5 秒內</b>跌落光柱標記。</p>
+        <p><span class="check">判定：接自己嘅牌</span>（單人：3 塊，每隔 1.5 秒，落喺 3 個唔同標記；組隊：每人一塊，牌上有落地次序）。全接到：約 12%；3 接 2 約 40%，接 1 約 70%，0 = 100%（第一版估計）。俾第二個人接咗嘅牌，對原主計一半，仲俾接嗰個一層咒。特效一定播：每塊牌，接到或者接唔到，都會被拉入地上一個巨型字形，爆成全場睇到嘅紅綠柱；接到嘅牌繞住接牌人做護符。</p>
+      </div>
+      <div class="bsec">
+        <h4>各級變化</h4>
+        <ul>
+          <li>由 Lv3 起出現（第3組），Lv4 / Lv5 抽 Boss 都可能見。</li>
+          <li>Lv3：全套，P3 喺 20%，刻名 10 秒。</li>
+          <li>Lv4：鷹爪撲可以喺牌跌落嗰陣出（要邊閃邊去接）。</li>
+          <li>Lv5：<b>偽牌</b>：每次刻名擲兩塊牌，一真一假（假嗰塊用綠色寫佢自己個名拉瑪什圖）；接到假牌就中熱病。刻名約 6.7 秒（20 秒 / 3；一次刻名由扯牌到落地要 4.5 秒，所以單人嘅牌唔會疊埋）。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>新 code</h4>
+        <p><code>tile_catch</code> kind 加逐玩家接牌判定同護符 buff [M]；傷害類型偵測 [M，測試服驗證 1]；落單成員選擇器 [S]；減回血咒 [S]；P3 熱病光環（跟住 Boss 嘅 zones）[S]；Lv5 假牌 [S]。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="boss" id="b-lilitu">
+    <summary><span class="sum-text"><span class="sum-name">莉莉圖 Lilitu</span><span class="sum-sub">第10層 · 魔 · 夢魘之母</span></span></summary>
+    <div class="boss-body">
+      <div class="portrait"><img src="img/lilitu.jpg" alt="莉莉圖正面" loading="lazy"></div>
+      <div class="bsec">
+        <h4>身份</h4>
+        <p>細隻紫色星袍惡魔少女，羊角黑翼；將被囚者拉入每個禮拜重覆嘅夢。脆弱又快，仲要呃你佢喺邊。</p>
+      </div>
+      <div class="bsec">
+        <h4>克制</h4>
+        <dl class="kv">
+          <div><dt><span class="tag h">重克</span></dt><dd>CA：範圍傷害爆晒所有分身，每爆一個佢回 2%（Lv3 起 3%）；單人組隊一樣。答案：分身期間用單體技；只有真身有影子圈（新做 S）。</dd></div>
+          <div><dt><span class="tag s">輕克</span></dt><dd>SU（召喚物要打中分身 2 秒先爆）、AR（黑暗；分身食箭）、DOT（散開爆分身）、HT（Lv3 起：P3 回聲）。</dd></div>
+          <div><dt><span class="tag f">有利</span></dt><dd>FM（閃現去真身）。</dd></div>
+          <div><dt>普通</dt><dd>TB。</dd></div>
+        </dl>
+      </div>
+      <div class="bsec">
+        <h4>階段</h4>
+        <ul>
+          <li>P1：1.0 至 0.55，夜。</li>
+          <li>P2：0.55 至 0.20，夢。</li>
+          <li>P3：0.20 至 0，「夢重覆」，只有 Lv3 起（Lv2 嘅 P2 一直打到尾）。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招式</h4>
+        <ul class="moves">
+          <li><b>夜矢</b>（line）28 至 32 tick。</li>
+          <li><b>夜之牽引</b>（pull）紫色鎖鏈。<span><span class="ans">應對：</span>鎖合之前向外跑。</span></li>
+          <li><b>夢印</b>（marks + 慢）。<span><span class="ans">應對：</span>散開。</span></li>
+          <li><b>熄燈</b>（現有）全黑加 2 個半徑 4 嘅光圈（Lv3 起組隊 3 個）。</li>
+          <li><b>擁抱</b>（slam）閃去一個玩家背後砸落；其他人企開 4 格。</li>
+          <li><b>夢迴</b>（P3，新做 S-M）每個 P3 招式都留低一個淡紫色預警幽靈；10 秒後（Lv5 為 8 秒，係一條級別規則，見「五級難度」）喺同一個位置再爆一次。幽靈形狀一直畫住，所以預警規則照守；佢要到發射前最後 28 tick 先佔預警上限一格，嗰刻變全紫色直到命中；嗰刻上限已滿就淡出唔發射。所以 Lv5 兩個回聲唔會一齊霸住 3 格上限 10 秒。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招牌機制：夢境分身</h4>
+        <p>現有嘅 <code>dream_split</code>，加上影子破綻。</p>
+      </div>
+      <div class="bsec">
+        <h4>大招：永夜搖籃</h4>
+        <p>場地全黑，星星出現，一個紫色月亮（約 12 格闊）慢慢沉落中心 6 秒，佢倒數（莉莉圖：「睡吧……再睡一次。」）。月亮下面一個巨型紫光搖籃橫過場地搖。</p>
+        <p>開始時每個成員身邊行出一個<b>夢影</b>：半透明紫色複製，有玩家個頭同紫色拖尾（新做 S：逐玩家位置紀錄）。夢影行足主人 3 秒前嘅路；6 秒內延遲縮到 1.5 秒，所以喺窄圈入面兜圈嘅人會俾佢追到。</p>
+        <p><span class="check">判定：跑贏自己嘅夢影</span>。落地嗰刻，夢影離你超過 4 格嘅成員「醒咗」：12%；4 格內：被拉入夢，全額傷害。每個成員見到一條幼紫線連住自己嘅夢影，actionbar 顯示距離（「夢影：5.2」，4 以下變紅）。</p>
+        <p>特效一定播：月亮裂開變紫色衝擊波，之後 2 秒落星屑，每次都會。玩家跑嗰陣月亮喺面前頭頂，贏嘅人睇住佢跌（初稿「望開」令人背向月亮，已改）。</p>
+        <p>單人：一個夢影。組隊：每人一個，只計自己嘅；夢影唔擋路唔傷人。Lv2：延遲 3 秒 → 2 秒（寬鬆啲）。</p>
+      </div>
+      <div class="bsec">
+        <h4>各級變化</h4>
+        <ul>
+          <li>由 Lv2 起。</li>
+          <li>Lv2：P1 至 P2，全套招式。</li>
+          <li>Lv3+：P3 同夢迴；爆分身回血 3%。</li>
+          <li>Lv5：兩個夢迴回聲可以同時存在，而且夢境分身嘅分身爆開時各射一支夜矢。</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="boss" id="b-asag">
+    <summary><span class="sum-name-wrap sum-text"><span class="sum-name">阿薩格 Asag</span><span class="sum-sub">第10層 · 魔 · 熔爐（只喺 Lv4 / Lv5 隨機，建議）</span></span></summary>
+    <div class="boss-body">
+      <div class="portrait"><img src="img/asag.jpg" alt="阿薩格正面" loading="lazy"></div>
+      <div class="bsec">
+        <h4>身份</h4>
+        <p>六臂石岩熔漿巨像，八隻眼，胸口熔核；疾病惡魔，石魔之父。佢唔追人，佢將個島燒熱，而眼就係佢可以受傷嘅位置。唔改方塊；<code>blue_skies:stonelet</code> 小怪換成已審核嘅原版屍殼，叫「石胎」。要喺測試服審核過先可以入任何池。</p>
+      </div>
+      <div class="bsec">
+        <h4>克制</h4>
+        <dl class="kv">
+          <div><dt><span class="tag h">重克</span></dt><dd>HT：熱力圈同環令企喺佢隔籬嘅人受罰。答案：HOT 期間行出熱圈，VENT 期間先打。</dd></div>
+          <div><dt><span class="tag s">輕克</span></dt><dd>TB（護盾擋唔到熱圈每跳）、DOT（HOT 時火 DoT x0.5）、CA（眼光束掃過施法位）。</dd></div>
+          <div><dt><span class="tag f">有利</span></dt><dd>AR（眼係高位 part）、CC（冷凍傷害縮短 HOT）、FM（衝入去打 VENT）。</dd></div>
+        </dl>
+      </div>
+      <div class="bsec">
+        <h4>階段</h4>
+        <ul>
+          <li>1.0 至 0.5：開場放石胎。</li>
+          <li>0.5 至 0：熱圈半徑 9，三隻眼同時亮。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招式</h4>
+        <ul class="moves">
+          <li><b>六臂碎地</b>（三個 slam 圈連續）。<span><span class="ans">應對：</span>橫行。</span></li>
+          <li><b>熔岩吐息</b>（cone 70°）胸口熔核發光 32 tick。</li>
+          <li><b>邪眼光束</b>（line）由一隻亮咗嘅眼射出；眼係 part，2.5%；打爆佢就取消呢條同下一條光束。</li>
+          <li><b>熔岩踏</b>（兩個 stompRing）。</li>
+          <li><b>石胎</b>（brood）召喚小怪，HOT 時 15 秒後爆炸。</li>
+          <li><b>病瘴</b>（zones，附慢）。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招牌機制：熔核循環</h4>
+        <p>重做 <code>asag_heat</code>：預警，然後 HOT 160 tick（熱圈燒人，佢受傷 x0.6），再 VENT 100 tick（定住、核心打開，佢受傷 x1.4）。冷凍傷害同打爆眼各縮短 HOT 10 tick。槽 1 血條顯示熱力。</p>
+      </div>
+      <div class="bsec">
+        <h4>大招：八目熔獄</h4>
+        <p>佢升高 3 格，八隻眼全開，八條光束像燈塔掃 6 秒，每個玩家身上爆熔岩柱。60 tick 前搖期間，所有活住嘅石胎硬化成石像。</p>
+        <p><span class="check">判定：遮擋</span>。企喺石像後面（由佢核心睇過去嘅陰影）：12%。冇石像活住嘅話，佢自己立 2 個。光束喺石像上面掃過，睇得晒。呢個係唯一嘅遮擋判定。</p>
+      </div>
+      <div class="bsec">
+        <h4>各級變化</h4>
+        <ul>
+          <li>Lv4：全套（HOT 160 / VENT 100）。</li>
+          <li>Lv5：HOT 140 / VENT 90；再加<b>眼規則</b>：被殺嘅眼 25 秒後重亮，除非係喺 VENT 期間殺。</li>
+          <li><b>大技速度表嘅明講例外</b>（Q5）：HOT / VENT 唔除以 s，因為 VENT 除 3 就得 33 tick，太短，跑入去打唔切；佢嘅速度來自集氣同人類大招。</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="boss" id="b-enkidu">
+    <summary><span class="sum-text"><span class="sum-name">恩奇都 Enkidu</span><span class="sum-sub">第20層 · 獸 · 野人，守牢者</span></span></summary>
+    <div class="boss-body">
+      <div class="portrait"><img src="img/enkidu.jpg" alt="恩奇都正面" loading="lazy"></div>
+      <div class="bsec">
+        <h4>身份</h4>
+        <p>石頭加青苔、牛角嘅巨人，身上有符文板，胸口有發光核心。（模型係石，但原典仍然叫佢泥人，所以佢嘅碎塊係帶泥光嘅青苔石塊。）佢唔記得自己等緊邊個，好似野獸咁打。從來唔講嘢（故事嘅聲音規則：獸唔講嘢）。</p>
+      </div>
+      <div class="bsec">
+        <h4>克制</h4>
+        <dl class="kv">
+          <div><dt><span class="tag h">重克</span></dt><dd>CC（Lv2 起）：每次冰凍、減速、暈眩都儲<b>野性</b>；滿咗佢 8 秒免疫控制，咆哮同衝撞（新做 S/M：偵測 CC，測試服驗證 3；守衛本來就靠 kernel 位置驅動移動，CC 從來冇停到佢）。答案：野性快滿就收手，打碎塊。</dd></div>
+          <div><dt><span class="tag s">輕克</span></dt><dd>DOT：泥身甩晒所有 DoT 層數（應該將 DoT 放喺行緊嘅碎塊上）。TB：擒抱隔住盾格擋抓最近嘅近戰，掟向場邊。</dd></div>
+          <div><dt><span class="tag f">有利</span></dt><dd>SU、CA（碎塊同小怪係好目標）。</dd></div>
+        </dl>
+      </div>
+      <div class="bsec">
+        <h4>階段</h4>
+        <ul>
+          <li>P1：100% 至 66%（開場崩解）。</li>
+          <li>P2：66% 至 33%。</li>
+          <li>P3：33% 至 0%（苔蘚燒成琥珀色，野性充 1.5 倍快）。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招式</h4>
+        <ul class="moves">
+          <li><b>巨拳</b>（cone 90°）；Lv2 起加後面扇形。</li>
+          <li><b>野性衝撞</b>（band）一條衝撞帶。</li>
+          <li><b>擒抱</b>（窄 cone）角發光 32 tick，擊飛，冇跌落傷害。</li>
+          <li><b>泥彈</b>（boulder）巨石。</li>
+          <li><b>震地</b>（stompRing）踏地環。</li>
+          <li><b>召獸</b>（adds）2 至 3 隻小怪（Lv1 最多 2）。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招牌機制：泥身</h4>
+        <p>現有嘅 <code>split</code>：崩解、無敵；3 塊碎塊（4 人以上 4 塊），每塊 8%，行返去幫佢回血（最多 +32%）。崩解會清走佢嘅 DoT 層數，同埋清空一半野性。</p>
+      </div>
+      <div class="bsec">
+        <h4>大招：天牛崩山</h4>
+        <p>展示石板喺 24 格十字形升起；佢舉起一個石牛剪影（琥珀色）6 秒；石牛砸落 28 格圓盤，裂痕沿十字蔓延。</p>
+        <p><span class="check">判定：集火</span>。三塊符文板（肩、腰帶、小腿）變成 part，每塊 3%；全部打爛：12%。石牛每次都砸足。</p>
+      </div>
+      <div class="bsec">
+        <h4>各級變化</h4>
+        <ul>
+          <li>Lv1：冇野性、冇後面扇形，3 塊碎塊。</li>
+          <li>Lv2：野性開。</li>
+          <li>Lv3+：全套。喺 G1 聯Boss入面佢係另一個身體，用連結血量（見「聯Boss技」），唔係第20層血量。</li>
+          <li>Lv5：每塊行返入佢嘅泥身碎塊加一塊苔蘚板（受傷 x0.9，疊 3 層），直到打爛一塊符文板為止。</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="boss" id="b-mushmahhu">
+    <summary><span class="sum-text"><span class="sum-name">七頭蛇 穆什瑪赫 Mushmahhu</span><span class="sum-sub">第20層 · 獸 · 樓梯守護者</span></span></summary>
+    <div class="boss-body">
+      <div class="portrait"><img src="img/mushmahhu.jpg" alt="七頭蛇正面" loading="lazy"></div>
+      <div class="bsec">
+        <h4>身份</h4>
+        <p>提亞馬特嘅牢頭：盤成一圈，升出七條頸，每個頭守一級樓梯。前面、後面、側面都致命；喺遠處或者企入燒咗嘅斷頸入面就安全。</p>
+      </div>
+      <div class="bsec">
+        <h4>克制</h4>
+        <dl class="kv">
+          <div><dt><span class="tag h">重克</span></dt><dd>TB：<b>蛇毒</b>係疊層毒（混沌 DoT），你喺前方 120°、8 格內企幾耐就每秒疊一層（最多 10 層），企入斷頸清走。2H：咬、尾、吐息蓋晒所有近戰角度（2H 唯一嘅重克）。兩者答案：企出前方 120°，用斷頸清層，有嘅話揀遠程起手卡。</dd></div>
+          <div><dt><span class="tag s">輕克</span></dt><dd>LE（層數追過吸血）、HT（毒池、震地環）。</dd></div>
+          <div><dt><span class="tag f">有利</span></dt><dd>AR、CA（大頭喺遠處好打）、CC（冰凍令重生慢）。</dd></div>
+        </dl>
+      </div>
+      <div class="bsec">
+        <h4>階段</h4>
+        <p>血條上有七個分段記號 <span class="mk own">你決定咗</span></p>
+        <ul>
+          <li>P1：1.0 至 0.43（頭 1 至 4）。</li>
+          <li>P2：0.43 至 0（頭 5 至 7）：狂暴，加迫擊炮。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招式</h4>
+        <ul class="moves">
+          <li><b>噬咬</b>（前面 cone）約 40 tick。</li>
+          <li><b>三頭吐息</b>（<code>hydra_breath</code>）。<span><span class="ans">應對：</span>企喺缺口入面。</span></li>
+          <li><b>甩尾</b>（後面 cone）推開。</li>
+          <li><b>毒涎</b>（zones）毒池。</li>
+          <li><b>震地</b>（stompRing）踏地環，半徑 4 至 26。</li>
+          <li><b>盤身絞殺</b>（annulus）環形：中心同最外面安全。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招牌機制：七首</h4>
+        <p>現有嘅 <code>hydra_heads</code>：每跌 1/7 開一個斷頸；企 30 tick 燒掉佢，否則個頭重生（回 1/7，最多 3 次）。斷頸清走蛇毒；燒咗嘅斷頸變 6 秒火區，蛇喺入面受傷 x1.15。</p>
+      </div>
+      <div class="bsec">
+        <h4>大招：七首天災</h4>
+        <p>每個仲企住嘅頭立起，閃金同綠；一個接一個橫掃全場一條光束，相隔 0.75 秒。七條光束每次都會匯成一條柱喺盤身上面。</p>
+        <p><span class="check">判定：早前賺返嚟</span>。燒咗嘅斷頸唔會射；每條活住嘅光束喺自己條頸後面有一個暗色安全扇形。全部贏：約 12%。</p>
+      </div>
+      <div class="bsec">
+        <h4>各級變化</h4>
+        <ul>
+          <li>由 Lv2 起，全套。</li>
+          <li>Lv3+：喺 G2 聯Boss入面，蛇係寶庫（頭係 part，冇自己嘅 scheduler）。</li>
+          <li>Lv5：重生嘅頭喺升起時吐毒：留低一個毒池（半徑 3、6 秒），而且第一下咬加 2 層蛇毒。</li>
+          <li>模型：將七條頸骨頭對應七個分段，打爛嘅頭會隱藏或變斷頸（等 M1）。</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="boss" id="b-humbaba">
+    <summary><span class="sum-text"><span class="sum-name">洪巴巴 Humbaba</span><span class="sum-sub">第20層 · 獸 · 雪松牢頭</span></span></summary>
+    <div class="boss-body">
+      <div class="portrait"><img src="img/humbaba.jpg" alt="洪巴巴正面" loading="lazy"></div>
+      <div class="bsec">
+        <h4>身份</h4>
+        <p>四足樹獅：骨獅面具加根鬚，鹿角掛滿松果同藤，背上有座長滿蕨同花嘅活花園，腳、腰兩邊、眉心有發光螺旋符文，仲有條尾。塔中層嘅牆；衝起上嚟好似倒下嘅森林。從來唔講嘢（旁白先講）。<b>七個符文就係七道光輝</b>（四隻腳、兩邊腰、眉心）。你唔係同佢鬥傷害，係<b>令佢自己受傷</b>（引佢衝入雪松樁），同埋<b>封住佢嘅咆哮</b>。咁就學到 G3 聯Boss要用嘅駕馭。</p>
+      </div>
+      <div class="bsec">
+        <h4>保留自現有</h4>
+        <p>七道光輝，每個亮住嘅符文 -10% 受傷（7 個亮 = x0.30）；林蔭距離減傷；抱住判定；機制血條 7 粒點；符文光綁模型骨頭（M1 前用固定位置）。</p>
+      </div>
+      <div class="bsec">
+        <h4>克制</h4>
+        <dl class="kv">
+          <div><dt><span class="tag h">重克</span></dt><dd>AR：<b>林蔭</b>。4 個或以上符文亮住時，10 格外嘅攻擊 -50%（新做 S：受傷掛鉤加距離因數）。遠程答案：引衝撞撞樁；撞三次就跌到 4 個亮，減傷冇咗（Lv3 單人約 30 至 40 秒）。</dd></div>
+          <div><dt><span class="tag s">輕克</span></dt><dd>CA（同樣減傷、同樣答案）。</dd></div>
+          <div><dt><span class="tag f">有利</span></dt><dd>DOT：<b>背園</b>：P2 背上花園每秒醫佢最大血量 0.5%（綠色光點）。佢身上有任何 DoT 就令花園<b>枯萎</b> 6 秒（花變啡，停止回血）（新做 S，要測試服驗證 1）。非 DoT 答案：P2 撞樁將花園震走 15 秒。2H 同 TB：撞樁暈佢 60 tick、受傷 x1.3；封住咆哮要有人喺佢面具前面。</dd></div>
+          <div><dt>普通</dt><dd>HT、FM；CC 都普通（控制打得中佢，免疫留俾恩奇都）。</dd></div>
+        </dl>
+      </div>
+      <div class="bsec">
+        <h4>階段</h4>
+        <ul>
+          <li>P1（光輝戰）：100% 直到 0 個符文亮或者 40% 血，邊個先到。</li>
+          <li>P2 <b>赤裸之林</b>（賽跑）：符文全暗，佢受傷 x1.1，背園回血，衝撞連鎖（Lv3 兩下、Lv5 三下，每條帶最少顯示 44 tick）。</li>
+          <li>保留現有：如果佢到 40% 仲有符文亮，全部一齊暗落，落一陣光雨。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>雪松樁（唔改方塊）</h4>
+        <p>四根<b>雪松樁</b>：高樹幹展示企喺場邊（位置由島嘅錨點讀，沿長 X 兩邊）。畫衝撞帶嗰陣，帶上面任何一根樁嘅頂會亮金色，所以玩家預先知道呢下衝撞會唔會撞。撞中：樹幹震，木屑飛，<b>撞中嗰隻腳嘅符文</b>變暗，佢暈 60 tick。用咗嘅樁 30 秒後重長（樹苗展示長成樹幹）。組隊：4 + 每 3 人 1 根。</p>
+      </div>
+      <div class="bsec">
+        <h4>招式（5 個）</h4>
+        <ul class="moves">
+          <li><b>鹿角挑</b>（cone 70°、6 格、32 tick）鹿角閃黃，擊飛，冇跌落傷害。</li>
+          <li><b>衝林</b>（band 24 格、44 tick，瞄準一個玩家；組隊：鹿角光指住嗰個成員，帶出現前 20 tick 有光束）衝撞。<span><span class="ans">應對：</span>企喺亮咗嘅樁前面，然後步出。</span></li>
+          <li><b>根鬚線</b>（line x2，相隔 1 秒，每條 30 tick；組隊兩個玩家，單人兩條相隔 15°）根由鬚爆出；中咗纏根 20 tick。</li>
+          <li><b>雪松踏</b>（stompRing x2，相隔 0.75 秒）兩個向外環。<span><span class="ans">應對：</span>跳或者行過缺口。</span></li>
+          <li><b>花粉落</b>（zones 半徑 4 x2、6 秒、慢 40%）黃色花粉雲。只喺 P1。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招牌機制：七輝林嘯</h4>
+        <p>重建嘅 <code>humbaba_roar</code>（基數每 24 秒，Lv3 12 秒）：佢立起咆哮，48 tick 預警（面具周圍一個金環，半徑 5）。咆哮落嗰刻：</p>
+        <ul>
+          <li>有人喺面具 5 格內：<b>封口</b>：眉心符文，冇就一個腰符文變暗（每次咆哮一個；4 人以上喺度兩個；最多 2）。</li>
+          <li>冇人喺度：咆哮令一個暗咗嘅符文<b>重亮</b>（金光沿腿跑落去）。</li>
+          <li>之後 28 tick 後一個半徑 7 嘅圓盤落地（「而家走」）；被打中嘅成員俾返一個符文（現有）。</li>
+          <li>同現有唔同：唔再係每個乾淨成員剝一層（六個人一次咆哮就可以剝六層）。</li>
+        </ul>
+        <p>Lv3 單人剝符文計算：咆哮每 12 秒、撞樁約每 10 秒；兩樣都做約 45 至 60 秒去到 0 個符文，純弓手（淨係撞樁）約 60 至 70 秒，中間有重亮。90 至 180 秒嘅戰鬥都留到時間打 P2 賽跑。</p>
+      </div>
+      <div class="bsec">
+        <h4>大招：萬木葬林</h4>
+        <p>背上花園爆成一個展示雪松樹冠；一圈巨型樹幹展示喺場邊升起，6 秒內向內合攏，樹根帶橫掃。</p>
+        <p><span class="check">判定：抱住佢</span>。佢身體底下（四腳之間，半徑 3）嘅金色圓盤：約 12%；每個暗咗嘅符文令圓盤闊 0.3 格。森林照樣喺全場合攏，抱住嘅人喺頭頂睇住佢合上。</p>
+      </div>
+      <div class="bsec">
+        <h4>各級變化</h4>
+        <ul>
+          <li>由 Lv3 起。</li>
+          <li>Lv3：全套；咆哮 12 秒；P2 連 2 下。</li>
+          <li>Lv4：咆哮 12 秒；P2 衝撞連 2 下；根鬚線喺咆哮預警期間都可以出。</li>
+          <li>Lv5：<b>林自癒</b>：用咗嘅樁 15 秒後喺<b>新位置</b>重長（樹苗長出嗰度有光柱）；咆哮重亮嘅符文兩個兩個返嚟；咆哮 8 秒（24 秒 / 3：48 tick 預警加 28 tick 圓盤放得入）；衝撞連 3 下。</li>
+          <li>級別規則（普通招式，列喺「五級難度」）：P2 衝撞連鎖 2 / 3 下係呢隻 Boss 自己嘅規則，唔係變速。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>新 code</h4>
+        <p>樁展示 + 帶尾撞擊判定 + 暈 [S-M]；咆哮封口 / 重亮 [S]；林蔭距離因數 [S]；背園回血 + 枯萎 [S，測試服驗證 1]；鹿角目標光束 [S]；骨頭上嘅符文光 [有模型 S，冇 M]。</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="boss" id="b-gilgamesh">
+    <summary><span class="sum-text"><span class="sum-name">吉爾伽美什 Gilgamesh</span><span class="sum-sub">第30層 · 英靈 · 唔肯講名嘅王</span></span></summary>
+    <div class="boss-body">
+      <div class="portrait"><img src="img/gilgamesh.jpg" alt="吉爾伽美什正面" loading="lazy"></div>
+      <div class="bsec">
+        <h4>身份</h4>
+        <p>金甲紅披風，雙手空空：所有武器都由佢嘅光門嚟。呢幅畫面係伺服器自己現有嘅招牌技王之財寶（你自己嘅內容，亦係一個記憶行名）：保留。新加嘅招式唔再加多門嘅畫面。決鬥者，擁有天空。佢審判攀登者：有耐性有賞，貪心受罰。（Fate 金色王嘅感覺只係參考，自己設計，唔抄 <span class="mk own">你決定咗</span>）</p>
+      </div>
+      <div class="bsec">
+        <h4>王之審視（架勢） <span class="mk prop">新做 S</span></h4>
+        <p>2 秒金色光環，半徑 4，32 tick 前顯示，加王冠閃光。架勢係普通招式，唔係佢嘅招牌（招牌係王之財寶）。約每 14 秒一次（Lv1-2）、12 秒（Lv3+）：呢隻 Boss 嘅級別規則，列喺「五級難度」，唔係變速；P3 每 20 秒一次，兩個架勢相隔 4 秒。</p>
+        <ul>
+          <li><b>算</b>：(1) 玩家直接打中佢：近戰揮擊、嗰個玩家發出嘅投射物或者法術命中、喺光環入面開始嘅玩家技能或大招嘅第一下；(2) 玩家閃現、衝刺、傳送<b>完結喺佢 4 格內</b>。</li>
+          <li><b>唔算</b>：已經喺佢身上嘅 DoT 跳、燒、毒；召喚物、寵物、圖騰、炮台打中；光環前放低嘅區域；on-hit 觸發、荊棘、反射；光環前已經打中第一下嘅多段技能嘅後續。每個玩家每個架勢最多被反擊一次。</li>
+          <li><b>反擊</b>：金色反斬打嗰個玩家，最大血量 25%（受害者上限內），擊退 4 格；盾格擋得住。</li>
+          <li><b>王之烙印</b>：被反擊嘅玩家帶金烙印 20 秒；有烙印時下一次反擊只係 40%，下一個架勢早 3 秒。</li>
+          <li><b>克制獎勵</b>：一個冇人被反擊嘅架勢，令佢垂下防禦 3 秒（王冠變暗），佢受傷 x1.25。</li>
+          <li>偵測：佢身上受傷事件嘅直接攻擊者係玩家實體（唔係召喚物，唔係 DoT 來源），加閃現完結位置檢查（要測試服驗證 1 分得出 DoT）。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>克制</h4>
+        <dl class="kv">
+          <div><dt><span class="tag s">輕克</span></dt><dd>FM、GC（Lv2 起）：每個架勢失去 2 秒輸出時間；答案完全喺佢哋手上：停手、唔好閃入去、或者格擋。初稿叫重克；DoT 同召喚物排除咗，老實講係輕克（Q13）。SP：金門牽引喺離佢最遠嗰個成員背後開門，將佢拋到佢腳邊。</dd></div>
+          <div><dt><span class="tag f">有利</span></dt><dd>TB、HT（佢喺近戰決鬥）、DOT（Lv2 起：DoT 唔會觸發反擊或者裁決）。</dd></div>
+          <div><dt>重克</dt><dd>冇。</dd></div>
+        </dl>
+      </div>
+      <div class="bsec">
+        <h4>階段</h4>
+        <ul>
+          <li>P1：100% 至 60%。</li>
+          <li>P2：60% 至 25%（門打開，開場寶門齊射）。</li>
+          <li>P3：25% 至 0%：披風燒成金色；Lv3 起係聯Boss。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招式</h4>
+        <ul class="moves">
+          <li><b>王劍突進</b>（band）。</li>
+          <li><b>新月斬</b>（cone 扇形）。</li>
+          <li><b>寶門齊射</b>（line x3，每個目標一條）。</li>
+          <li><b>王之審視</b>架勢（見上面）。</li>
+          <li><b>金門牽引</b>（pull）拉最遠嗰個。</li>
+          <li><b>天槍列陣</b>（line 扇形 5 條），由 Lv2 起。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招牌機制：王之財寶</h4>
+        <p>現有嘅 <code>treasury</code>：3 波瞄準嘅，最後一波係全場雨，剛好 2 條安全帶。照舊保留。佢唔再殺召喚物。</p>
+      </div>
+      <div class="bsec">
+        <h4>大招：黃金天秤・王裁</h4>
+        <p>佢舉起兩隻空手。場地 X 兩端各升起一支高金柱（12 格高，金色階梯式塔形，紅寶石拱心石）。每支柱射一條金光束向中心，喺佢頭頂匯合，變成一個<b>巨型黃金天秤</b>：30 格橫樑加光柱支點，兩個大秤盤懸喺場地兩半上面，左邊白光（「器量」），右邊紅金（「貪婪」）。</p>
+        <ul>
+          <li><b>裁決，5 秒</b>：蓋住佢印記嘅金色砝碼條由橫樑上滑落，變成普通有預警嘅直線攻擊（32 tick 預警，喺上限內）。裁決期間玩家每一下直接打中王，都會有一個寫住嗰個玩家名嘅金砝碼跌落貪婪秤盤，秤盤明顯沉落。命中定義同架勢一樣。</li>
+        </ul>
+        <p><span class="check">判定：克制（住手）</span>。貪婪秤盤上冇砝碼嘅成員被判有器量：12%。一個或以上砝碼：全額。</p>
+        <p>每次收尾：橫樑傾側，兩個秤盤砸落成兩條 10 格闊金光柱，一圈金色衝擊環橫過場地。佢企喺支點下面面向玩家，所以整個天秤睇得晒。</p>
+        <p>單人：同一規則，冇位置要企。組隊：個人計。Lv1：貪婪秤盤每個成員原諒一個砝碼；標題「王在衡量你。住手。」</p>
+        <p>取代初稿 200 道門穹頂（萬門歸王・天律）：嗰個喺王之財寶上面再疊多一幅既有系列嘅畫面。</p>
+      </div>
+      <div class="bsec">
+        <h4>各級變化</h4>
+        <ul>
+          <li>Lv1：反擊只擊退（冇傷害）；冇天槍列陣；冇聯Boss。</li>
+          <li>Lv2：反擊用反擊傷害 60%；烙印同獎勵開。</li>
+          <li>Lv3+：全反擊；聯Boss（見「聯Boss技」）。</li>
+          <li>Lv5：<b>架勢迴響</b>：第一個光環後 1 秒再出第二個光環，只喺俾第一個反擊中嘅成員身上。</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="boss" id="b-ereshkigal">
+    <summary><span class="sum-text"><span class="sum-name">冥后 Ereshkigal</span><span class="sum-sub">第30層 · 英靈 · 七道門之主</span></span></summary>
+    <div class="boss-body">
+      <div class="portrait"><img src="img/ereshkigal.jpg" alt="冥后正面" loading="lazy"></div>
+      <div class="bsec">
+        <h4>身份</h4>
+        <p>骷髏女王，青色眼睛，骨加紫水晶皇冠，裸肋骨入面一顆青色心臟，紫黑長袍。佢嘅七門儀式剝光每個攀登者，而家反過嚟綁住佢。佢唔同你打，佢攞走你嘅嘢，然後收埋。</p>
+      </div>
+      <div class="bsec">
+        <h4>克制</h4>
+        <dl class="kv">
+          <div><dt><span class="tag h">重克</span></dt><dd>SU：<b>冥府徵召</b>：召喚物喺靈魂場企滿 3 秒就被搶走（一條青色鎖鏈由場中心嘅<b>冥心</b>（靈魂之心）連去召喚物：一個細細浮喺半空嘅骨肋骨籠，入面發住佢嗰顆青色心臟，頂上插住紫水晶碎片，取自佢自己個模型），死亡，然後喺 maxAdds 內升起一隻骷髏（新做 M）。答案：(1) <b>/tower recall</b> 斷開召喚者全部鎖鏈，召回嘅召喚物 6 秒內無視靈魂場（新做 S：喺召回加掛鉤；Q14：Boss 戰入面免費？）；(2) 冥心係 part（佢最大血量 1%，一下重擊或兩下輕擊）：打爛佢（肋骨籠裂開，心臟熄滅），嗰個靈魂場同佢嘅鎖鏈就完。</dd></div>
+          <div><dt><span class="tag h">重克</span></dt><dd>SP：過門失敗會封住最頂嘅祝福，同<b>逆生之儀</b>（半徑 6 圓盤，40 tick；之後 6 秒內，圈內嘅受療變成佢嘅護盾，血條槽 1）（新做 M）。答案：行出儀式圓盤；被封嘅祝福喺贏咗嘅門或者 G2 嘅頭嗰度返嚟。</dd></div>
+          <div><dt><span class="tag s">輕克</span></dt><dd>DOT：只係混沌 DoT（佢嘅亡者抗混沌）。</dd></div>
+          <div><dt><span class="tag f">有利</span></dt><dd>2H（爆發贏門）。</dd></div>
+          <div><dt>普通</dt><dd>TB：冥手獎勵貼身，但佢每過一道門就閃走。</dd></div>
+        </dl>
+      </div>
+      <div class="bsec">
+        <h4>階段</h4>
+        <ul>
+          <li>P1：1.0 至 0.52（門 1 至 4）。</li>
+          <li>P2：0.52 至 0.28（門 5 至 6，招亡者加快）。</li>
+          <li>P3：0.28 至 0（Lv3 起；第七道門同聯Boss）。</li>
+          <li>Lv2：28% 嗰道門係最後事件，冇 P3。</li>
+          <li>血條唔使加新記號：28% 本身已經係門記號 <span class="mk own">你決定咗</span></li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招式</h4>
+        <ul class="moves">
+          <li><b>冥矢</b>（line）28 tick。</li>
+          <li><b>審判之印</b>（marks 半徑 3）最多 5 個。</li>
+          <li><b>冥手</b>（annulus）環形：貼住佢。</li>
+          <li><b>魂之地 + 冥府徵召</b>（zones）區域。</li>
+          <li><b>逆生之儀</b>（見上面）。</li>
+          <li><b>最後儀式</b>（sigSafe）2 個安全圈；喺 G2 聯Boss入面 max(2, 燒咗數 + 1)。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招牌機制：七道門</h4>
+        <p>現有嘅 <code>ereshkigal_gates</code>：門喺 100 / 88 / 76 / 64 / 52 / 40 / 28%；守門者要喺 240 tick 內殺死，否則每個成員失去一個祝福。新增：每贏一道門，喺場邊留低一道骨拱門。</p>
+      </div>
+      <div class="bsec">
+        <h4>大招：冥界開門</h4>
+        <p>佢張開雙臂，肋骨打開；佢後面升起一道巨型冥界門（展示，20 格高、骨框、拱心放紫水晶皇冠、門縫透青光）。門扇打開，一股<b>靈魂洪流</b>湧出：6 格闊青色光束沿地面，5 秒內橫掃 180° 過場地，裡面行緊幽靈兵（展示，填空）。傷害來源係洪流。</p>
+        <p><span class="check">判定：早前賺返嚟</span>。每道贏咗嘅門嘅骨拱門將洪流分開，喺拱門腳後面留一個平靜扇形（半徑 3.5）。永遠最少 2 個：如果隊伍贏少過 2 道門，缺少嘅拱門半塌咁喺固定位置升起。企喺扇形入面：12%。</p>
+        <p>每次收尾：門砰一聲閂上，每道拱門閃青光，七條 25 格高嘅靈魂柱喺場邊升起然後淡出。喺 G2 聯Boss入面，每個活住嘅蛇頭由下巴加一條幼洪流光束。</p>
+      </div>
+      <div class="bsec">
+        <h4>各級變化</h4>
+        <ul>
+          <li>由 Lv2 起。</li>
+          <li>Lv2：全套（儀式；3 秒後徵召）。</li>
+          <li>Lv3+：P3 + 聯Boss。</li>
+          <li>Lv5：<b>每道門兩個守門者</b>，喺場地 X 兩端各一個，兩個都要喺時限內殺死。</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <details class="boss" id="b-semiramis">
+    <summary><span class="sum-text"><span class="sum-name">塞彌拉彌斯 Semiramis</span><span class="sum-sub">第30層 · 英靈 · 空中花園女王</span></span></summary>
+    <div class="boss-body">
+      <div class="portrait"><img src="img/semiramis.jpg" alt="塞彌拉彌斯正面" loading="lazy"></div>
+      <div class="bsec">
+        <h4>身份</h4>
+        <p>修長女王，金色尖塔皇冠，白色多層裙長滿綠藤同粉紫色花，深綠長髮。佢本來係嚟解放被囚者，等雨嘅時候，花園爛成毒。佢嘅花園<b>浮喺半空</b>（巴比倫空中花園係歷史，同佢個名連埋嘅傳說：保留）：開花嘅露台浮喺場地上面，滴落你身上。佢嘅身體就係時鐘：<b>花裙</b>成場戰鬥長花苞，每次盛放爆開。全部係展示加粒子，<b>冇小怪、冇植物怪</b>（之前要靠 foliaath，而家唔使）。佢仍然要一條 VET 審核行先可以上場（Q14）。</p>
+        <p class="hint">初稿嘅「地板湯」（永久花床、毒瓶、藤拉去花床、鴿子、百合）刪走，淨係留一條地板規則：盛放出嘅花床，每個 10 秒。</p>
+      </div>
+      <div class="bsec">
+        <h4>核心規則：花裙 <span class="mk prop">新做 M</span></h4>
+        <ul>
+          <li>佢裙邊最多 8 粒花苞展示（組隊每多一個成員 +1，最多 12）。</li>
+          <li>每 5 秒長一粒花苞（所有流派）。</li>
+          <li><b>佢身上嘅 DoT 令花苞長多</b>：每打出佢最大血量 3% 嘅 DoT 多一粒（測試服驗證 1）。</li>
+          <li><b>任何直接命中剪走一粒花苞</b>，每個玩家每秒最多一粒；召喚物命中算主人。剪落嘅花苞飛向剪嘅人變成<b>白花</b>代幣（最多拎 3 個，每個維持 40 秒，細白花繞住玩家）。</li>
+          <li><b>DoT 永遠唔醫佢</b>（初稿 DoT 開花醫佢刪咗）。佢身上已有嘅層數只會令花苞長，而花苞可以剪。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>克制（連答案）</h4>
+        <dl class="kv">
+          <div><dt><span class="tag h">重克</span></dt><dd>HT：每次盛放將花床拋落玩家位置，加墜園同毒露：每個循環三次「離開呢個位」。答案：開花前剪花裙（0 粒花苞 = 佢淨係粉紅脈衝）；重型坦克企近佢，每揮一下都剪。</dd></div>
+          <div><dt><span class="tag s">輕克</span></dt><dd>DOT：冇剪嘅花裙盛放更大。答案：夾住打直接傷害；剪得好嘅 DOT 玩家最後拎滿代幣。TB：種子落喺玩家企嘅位置（近戰就喺佢隔籬）。答案：剪，或者喺 60 tick 皇冠預警時步出。</dd></div>
+          <div><dt><span class="tag f">有利</span></dt><dd>SU（召喚物命中剪花苞）、FM（打得多）、AR（遠程剪；露台易睇）。</dd></div>
+        </dl>
+      </div>
+      <div class="bsec">
+        <h4>階段</h4>
+        <ul>
+          <li>P1：100% 至 60%。</li>
+          <li>P2：60% 至 25%，開場<b>懸園降</b>（三個露台降到 12 格；每次施放毒露，盛放預警 48 tick）。</li>
+          <li>P3：25% 至 0% = G3 聯Boss（佢只喺 Lv3 至 Lv5 抽到，全部帶聯Boss <span class="mk own">你決定咗：Lv3 起有聯Boss</span>）。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招式（5 個）</h4>
+        <ul class="moves">
+          <li><b>冠光掃</b>（line x3 扇形、32 tick；組隊每個目標一條，單人三條相隔 20° 以玩家為中心）白金色皇冠光束；落地時光柱沿每條光束升起。</li>
+          <li><b>藤簾鞭</b>（cone 120°、8 格、30 tick）裙上藤簾向前鞭。</li>
+          <li><b>墜園</b>（slam 打一個玩家、44 tick）一塊 5x5 花邊露台板（展示）由 20 格高跌落；衝擊環；爆成花瓣展示。</li>
+          <li><b>毒露</b>（marks 半徑 2.5、36 tick）每個玩家頭上一個細露台影，滴綠露。<span><span class="ans">應對：</span>散開。</span></li>
+          <li><b>花潮</b>（ring，每次盛放後）粉紅花瓣浪由裙邊向外滾。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>招牌機制：花裙盛放</h4>
+        <p>取代現有 <code>semiramis_garden</code>（基數每 24 秒，Lv3 12 秒）。皇冠發粉紅光 60 tick（標題加 actionbar 「花冠在發光，快剪花！」）。盛放嗰刻，剩低每粒花苞作種子飛到一個玩家附近（落地前 40 tick 顯示圈），變成一個<b>花床</b>（半徑 3、10 秒、每秒 3% 最大血量、慢 30%），花毯加綠霧柱。每粒盛放嘅花苞佢回 0.5% 最大血量。之後花潮。</p>
+        <p>單人 Lv3：每次盛放 2 至 3 粒時間花苞；每秒剪一次，盛放前就清空花裙。閒置嘅 DOT 玩家可能面對 5 至 8 粒花苞：4% 回血同 5 至 8 個花床（受區域預算限制）。</p>
+      </div>
+      <div class="bsec">
+        <h4>大招：巴比倫枯雨</h4>
+        <p>佢升高 6 格；頭頂三層巨型露台（12x12 花邊板，展示）磨埋一齊成一個懸空花園；深綠樹冠合上天空。60 tick 前搖之後，雨終於落，係毒：6 秒內每個露台倒出一條<b>粗而發光嘅綠瀑布</b>（3 格闊展示柱，腳下光柱），<b>慢慢行過場地</b>，三條柱行唔同路線，綠雨填空。場地每 0.5 秒一下脈衝；企喺柱入面雙倍。</p>
+        <p><span class="check">判定：帶住花</span>。前搖時，玩家拎住嘅每朵白花喺佢頭上開成白色雨傘（展示）：3 個約 12%，2 個 40%，1 個 70%，0 個 100%（第一版估計）。柱仍然傷害企喺入面嘅雨傘持有人（慢而睇得到：係閃，唔係陷阱）。</p>
+        <p>特效一定播：露台、柱、樹冠播足；雨傘細而半透明，所以遮蔽嘅玩家睇到所有嘢。</p>
+      </div>
+      <div class="bsec">
+        <h4>各級變化</h4>
+        <ul>
+          <li>由 Lv3 起（永遠帶聯Boss）。</li>
+          <li>Lv3：全套，盛放 12 秒。</li>
+          <li>Lv4：墜園可以喺盛放預警期間出。</li>
+          <li>Lv5：<b>倒開</b>：每第二次盛放反轉：花裙由每個活花床將毒拉返入嚟；佢每個活花床回 1%，花床消失。盛放 8 秒（24 秒 / 3；每次盛放時間花苞少啲，花床仍受區域預算限制）。</li>
+        </ul>
+      </div>
+      <div class="bsec">
+        <h4>新 code</h4>
+        <p>花裙花苞（展示、生長、剪、代幣）[M]；傷害類型偵測 [M，測試服驗證 1]；盛放 → 計時花床 [S]；跌落露台 [S]；大招：行走瀑布柱 + 雨傘判定 [M]；Lv5 反轉盛放 [S]；VET 行（只身體）[S]。冇測試服驗證 1 嘅後備：花苞只靠時間長、每下命中都剪、DOT 喺呢度普通。</p>
+      </div>
+    </div>
+  </details>
+
+  </div>
+</section>
+
+<!-- ========== 6. 寧錄王 ========== -->
+<section id="nimrod">
+  <h2 class="sec-title">寧錄王（Lv4 同 Lv5）</h2>
+  <div class="cards">
+  <details class="boss" id="b-nimrod">
+    <summary><span class="sum-text"><span class="sum-name">寧錄王 Nimrod</span><span class="sum-sub">Lv4 / Lv5 最終 Boss · 獵人王</span></span></summary>
+    <div class="boss-body">
+      <div class="portrait"><img src="img/nimrod.jpg" alt="寧錄王正面" loading="lazy"></div>
+
+      <div class="bsec">
+        <h4>已定嘅部分 <span class="mk own">你決定咗 2026-12-03</span></h4>
+        <ul>
+          <li>三個形態（P2 發光、浮起、光劍；P3 赤膊）。</li>
+          <li>形態 3 嘅獅子係真正嘅第二隻 Boss，一定要殺咗佢寧錄王先死到，有自己嘅技能同血條。</li>
+          <li>節奏：6 秒 x1 / 3 秒 x1 / 4 秒 x2（獅子仲活）/ 2 秒 x2（獅子死後）。之後階段出招更密，最多同時 3-4 個技。</li>
+          <li>每個階段由玩家超稀有大招洗牌袋抽，冇個別冷卻，唔會連續兩次同一招；冇戰神；大天使光柱每秒 1%、10 秒、隔 40 秒；形態 3 起有末日流星雨同冰葬；寶庫係普通招式。</li>
+          <li>大招 通天塔・天墜：三塊基石削到 10 至 15%，一定會播，任何階段都可以出，集氣靠時間加打中玩家。</li>
+          <li>王座入場（坐低、起身、行兩步、閃現）；體型喺 clone 揀。</li>
+        </ul>
+        <p><b>live code 入面未有：</b>現有 <code>pbt_boss_nimrod.js</code> 冇獅子、冇袋、冇洗牌，淨係而家三個階段加 <code>echo</code> 重播打低過嘅守衛。Lv4 嘅一切喺 B5 同 B8 起好之前都係設計。起好之前 Lv4 / Lv5 鎖住（見「新 code」）。</p>
+      </div>
+
+      <div class="bsec">
+        <h4>身份</h4>
+        <p>獵人王，奪走命運石板，每 7 日改寫一次塔嘅秩序。佢用晒其他人嘅力量嚟打。</p>
+      </div>
+      <div class="bsec">
+        <h4>克制</h4>
+        <dl class="kv">
+          <div><dt><span class="tag h">重克</span></dt><dd>GC：改寫 / 命名會打中你嘅關鍵祝福；形態 3 有幾個身體；袋入面嘅大招由遠處爆發。答案：復活護符、防禦卡、形態 3 嘅殺先後次序。</dd></div>
+          <div><dt><span class="tag s">輕克</span></dt><dd>2H（幾個身體令單體爆發浪費）、HT（形態 1 嘅網、齊射、塌陷區）。</dd></div>
+          <div><dt><span class="tag f">有利</span></dt><dd>SU（召喚物分走仇恨）、SP（長戰鬥，回血蓋過封印）。</dd></div>
+        </dl>
+        <p>因為有洗牌袋，冇一個流派可以長期安全。</p>
+      </div>
+      <div class="bsec">
+        <h4>我哋加嘅嘢 <span class="mk prop">建議</span></h4>
+        <p>你嘅規則照寫；以下每項都係建議，喺 Q2 / Q4 問。</p>
+        <ul>
+          <li><b>預警上限 4 格</b>，同獅子或英雄共用；<b>佢自己嘅招永遠唔使等</b>，淨係獅子 / 英雄嘅招等。數字 4 係我哋由你話嘅「3-4 個一齊」讀出嚟；佢唔限住寧錄王自己：2 秒 x2 時，佢一個人最壞已有約 4 至 6 個活招（見「五級難度」嘅預警上限）。</li>
+          <li><b>Lv5 節奏：英雄仲企住時 4 秒 x2</b>：我哋將你嘅獅子規則延伸落英雄（你只定咗「獅子活住」先 4 秒 x2）；喺 Q4 (e) 問你。</li>
+          <li><b>王嘅集氣基數</b> 120 秒 / s（Lv4 60 秒、Lv5 40 秒），令天墜保持係高潮：Lv4 約 3-4 次、Lv5 約 7 次。</li>
+          <li><b>現有第3階段嘅 <code>echo</code>（重播打低過嘅守衛）Lv4 / Lv5 唔用</b>：獅子（Lv4）同英雄（Lv5）已經係形態 3 嘅第二個角色；再疊 echo 會爆預警上限，睇唔清。</li>
+          <li><b>形態 3 嘅弓</b>（你 12-03 筆記嘅未決項）：預設佢喺獅子（Lv5：任何英雄）活住時拎住弓，獅子 / 英雄倒低之後徒手打，咁赤膊形態 3 嘅畫面喺最後先到。</li>
+          <li><b>狂暴同樓層計時</b>：Lv4 592 秒、Lv5 752 秒；第32層計時跟（見「五級難度」）。</li>
+        </ul>
+      </div>
+
+      <div class="bsec">
+        <h4>Lv4：形態 3 照已定</h4>
+        <p>獅子由佢肩膀放出，係真正第二隻 Boss；獅子未死寧錄王死唔到（血量下限）。獅子活住 4 秒 x2，死後 2 秒 x2。集氣 x2，每對招抽 2 個袋入面嘅大招，照已定。需要 B5 + B8 + 獅子做 entity（M1）。</p>
+      </div>
+
+      <div class="bsec">
+        <h4>Lv5：形態 3「石板點名」（唔召獅子，召兩隻冇抽到嘅英雄） <span class="mk own">召喚係你決定咗</span> <span class="mk prop">規則係建議</span></h4>
+        <p>Lv5 第30層池係 {吉爾伽美什、冥后、塞彌拉彌斯}；第30層見咗其中一隻，另外兩隻被召喚。被召嘅英雄唔帶佢哋嘅神獸（冇嵌套聯Boss）（Q2）。</p>
+        <p><b>劇情</b>（BREAK 10 秒，1 至 4 句每句 2.5 秒，之後每個英雄用自己顏色嘅光柱）：</p>
+        <ol class="story">
+          <li>寧錄王：「石板上還刻著你們的名字。起來——為我而戰。」</li>
+          <li>英雄 A：「……這不是我的意志，但我的手不聽我的。」</li>
+          <li>英雄 B：「塔又在改寫了嗎……原諒我，攀登者。」</li>
+          <li>寧錄王：「名字就是枷鎖。把他們的名字從我手裡搶回去吧——如果你們做得到。」</li>
+        </ol>
+        <p><b>英雄死時嘅解放對白：</b></p>
+        <ul>
+          <li>吉爾伽美什：「名字還給我了。寧錄，你的塔要倒了。」</li>
+          <li>冥后：「七道門，這次由我替你們打開。」</li>
+          <li>塞彌拉彌斯：「……下雨了。」</li>
+        </ul>
+      </div>
+
+      <div class="bsec">
+        <h4>Lv5 規則</h4>
+        <ul>
+          <li><b>名字之鎖</b>：任何一個英雄仲企住，寧錄王血量唔會跌穿「形態 3 開始時血量 -5%」（同獅子一樣嘅「先殺」規則，所以 Lv4 同 Lv5 教一樣嘅嘢）。另一個做法：寧錄王受傷 x0 / x0.5 / x1，視乎仲有兩隻 / 一隻 / 冇英雄（Q3）。</li>
+          <li><b>英雄血量</b>：佢哋自己第30層 Lv5 血量嘅 <b>12%</b>（單人 10%）；縮減版技能，冇集氣、冇大招；每隻<b>一條身份規則</b>，改變你點打寧錄王：
+            <ul>
+              <li><b>吉爾伽美什</b>（王劍突進、寶門齊射、一波有 2 條安全帶嘅寶庫）。<b>王之審視守住篡位者</b>：佢嘅架勢光環都罩住寧錄王（2 秒金色光束連住兩人）；光環期間直接打中任何一個都被反擊（觸發名單同吉爾伽美什頁）。每 12 秒一次 2 秒「住手」。架勢時：吉爾伽美什：「……住手。這不是我的意志。」</li>
+              <li><b>冥后</b>（冥矢、冥手）。<b>一道門</b>：佢嘅守門者活住就傷佢唔到（青色靈魂紗）。每 20 秒一個守門者喺一個被標記嘅成員身上升起；12 秒內殺死，否則嗰個成員最頂嘅祝福被封。佢死，所有封印退還。</li>
+              <li><b>塞彌拉彌斯</b>（冠光掃、由上而下嘅毒露）。<b>三個懸空露台</b>：佢浮喺最低一個露台，近戰夠唔到，直接傷害打佢唔到。三個露台懸喺場地上面（part，展示花園，綠瀑布令下面地面唔可以企）。打爛一個露台，佢跌落寧錄王身上：暈 3 秒，受傷 x1.2 維持 6 秒。三個都跌咗，佢跟住跌落而死。</li>
+            </ul>
+          </li>
+          <li><b>英雄死咗嘅 15 秒獎勵</b>（令殺邊隻先係真選擇）：吉爾伽美什 +20% 傷害；冥后歸還所有被封祝福，同時擋住新嘅封印；塞彌拉彌斯嘅雨每秒醫 2%。</li>
+          <li><b>節奏</b>：任何英雄仲企住，寧錄王 4 秒 x2（獅子節奏套用喺英雄）；兩隻都死咗之後 2 秒 x2（你已定嘅獅子後節奏）。初稿想 2 秒 x3：會改你嘅規則，所以淨係問（Q4）。集氣期間英雄停手。</li>
+        </ul>
+      </div>
+
+      <div class="bsec">
+        <h4>單人睇得唔睇得清（最難情況：三個施法者）</h4>
+        <ul>
+          <li><b>單人</b>：英雄 B 要英雄 A 死咗先入場。所以單人先後遇到：寧錄王 + A、寧錄王 + B、寧錄王自己。永遠唔會三個身體同時施法。</li>
+          <li><b>組隊</b>：B 喺 A 入場 20 秒後或者 A 跌到 50% 時入場，邊個先到就邊個。</li>
+          <li>英雄輪流出招，每 8 秒一招，唔會落喺寧錄王 0.5 秒成對攻擊嘅窗口入面。</li>
+          <li>預警顏色按施法者分（新做 S）：寧錄王 緋紅金、吉爾伽美什 金、冥后 青、塞彌拉彌斯 綠。</li>
+          <li>上限 4 格擋住英雄（寧錄王自己嘅招唔使等）；英雄預警唔少過 36 tick。</li>
+          <li><b>結論</b>：英雄仲企住時，喺呢啲規則下單人睇得清，但前提係 kernel 一定要做預警上限；冇呢個上限，Lv5 唔好出。兩隻英雄都倒低之後，寧錄王自己 2 秒 x2 最壞可以有約 4 至 6 個活招（連天墜前搖約 6 至 8 格）；呢個係你已定嘅設計，上限唔限住佢，所以呢段紙面上唔可以話睇得清，只靠 clone 試玩判斷（測試服驗證 9）。</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+  </div>
+</section>
+
+<!-- ========== 9. 要你決定 ========== -->
+<section id="ask">
+  <h2 class="sec-title">要你決定</h2>
+  <p class="lead">最重要嘅排前面。每條都有選項同我哋嘅預設（你未答之前，第二版就跟預設）。</p>
+  <ol class="qs">
+    <li><b>聯Boss規則</b>
+      <p>三場三種規則：G1 先殺恩奇都（你嘅例子）；G2 蛇唔使死，但佢收住你失去嘅祝福同醫女王；G3 洪巴巴殺唔死，要引佢衝爛花園（護盾每個花床 -15%，最多 4 個）。Lv3 神獸以「已自由」返嚟（少一個機制、有自己對白、血量一樣）；聯Boss階段目標 45 至 70 秒。</p>
+      <ul>
+        <li>A：三種唔同規則</li>
+        <li>B：每隻被召神獸都要先殺，同恩奇都一樣</li>
+      </ul>
+      <p><span class="mk prop">我哋預設</span> A，Lv3 已自由，45 至 70 秒。</p>
+    </li>
+    <li><b>Lv4 / Lv5 我哋靜靜哋定咗嘅嘢</b>
+      <ul>
+        <li>(a) 英雄召<b>自己</b>嘅神獸：呢局第20層見過就「已自由」，見另一隻就「被鎖住」（全套）。定係召你真係見過嗰隻（會有新配對，例如吉爾伽美什 + 七頭蛇）？已自由版少一個機制，所以喺 Lv4 / Lv5 入面，第20層抽得啱就係<b>一個細獎勵</b>；或者要唔要將已自由做到同被鎖住一樣（用一個一樣重、而且「記得你第20層」嘅機制，換走少咗嗰個）？</li>
+        <li>(b) 寧錄王 Lv5 召嘅兩隻英雄唔帶神獸。</li>
+        <li>(c) 寧錄王現有第3階段 echo（重播打低過嘅守衛）Lv4 / Lv5 唔用。</li>
+      </ul>
+      <p><span class="mk prop">我哋預設</span> 自己嘅神獸（已自由 = 細獎勵，保留）、英雄唔帶神獸、唔用 echo。</p>
+    </li>
+    <li><b>Lv5 寧錄王嘅英雄</b>
+      <ul>
+        <li>(a) 勝利條件：A 嚴格「兩隻英雄都要先死」（名字之鎖，同獅子一樣）；B 較柔：寧錄王受傷 x0 / x0.5 / x1，視乎有兩隻 / 一隻 / 冇英雄。</li>
+        <li>(b) 單人：A 英雄逐隻入場；B 兩隻一齊。</li>
+        <li>(c) 英雄死咗嘅 15 秒獎勵：保留定取消？</li>
+        <li>(d) 英雄血量 12%（單人 10%）加每隻一條身份規則（吉爾伽美什架勢都守住寧錄王；冥后喺守門者活住時有紗；塞彌拉彌斯嘅露台斬落寧錄王）；定係 30% 血量海綿？</li>
+      </ul>
+      <p><span class="mk prop">我哋預設</span> 嚴格、逐隻入場、獎勵開、12% 加規則。</p>
+    </li>
+    <li><b>寧錄王：我哋加喺你已定規則上面嘅嘢</b>
+      <p>你嘅規則照寫。</p>
+      <ul>
+        <li>(a) 兩隻 Lv5 英雄都死咗之後：保留你嘅 2 秒 x2，定係容許 2 秒 x3？</li>
+        <li>(b) 佢嘅戰鬥有 4 格同時預警上限（數字 4 係我哋由你話嘅「3-4 個一齊」讀出嚟），佢自己嘅招永遠唔使等，淨係獅子 / 英雄等：OK？留意：佢唔限住你自己嘅節奏，2 秒 x2 時寧錄王一個人已經可以有約 4 至 6 個活招（流星雨最長）。你嘅節奏照舊（喺 clone 判斷），定係寧錄王自己嘅招喺 4 個以上都要等？</li>
+        <li>(c) 天墜集氣：自己較慢嘅充氣（Lv4 60 秒、Lv5 40 秒，每場約 3-4 / 7 次），定係同守衛一樣（8 至 12 次）？</li>
+        <li>(d) 形態 3 嘅弓：獅子（Lv5：任何英雄）活住時拎住弓、倒低後徒手；一直拎到尾；定係形態 3 就放低？</li>
+        <li>(e) Lv5 英雄仲企住時：你嘅獅子規則係「獅子活住 4 秒 x2」；我哋（延伸）喺任何英雄仲企住時都用 4 秒 x2。OK？定係三個施法者同場時行慢啲（例如 3 秒 x1）？</li>
+      </ul>
+      <p><span class="mk prop">我哋預設</span> x2、上限 4 照寫而佢自己嘅節奏唔郁、自己較慢嘅充氣、弓拎到獅子 / 英雄倒低、英雄企住時 4 秒 x2。</p>
+    </li>
+    <li><b>「大技」係乜，同快幾多</b>
+      <p>我哋讀大技 = 大招集氣、招牌、Boss 放嘅人類大招，按你嘅數字加速（Lv5 = x3：約每 23 秒一個 Boss 大招，判定贏咗各降到約 12%）。普通招式每級都同而家一樣，除咗三條寫明嘅 Boss 級別規則（吉爾伽美什架勢 14 秒 / 12 秒、洪巴巴 P2 連鎖 2 / 3 下、莉莉圖夢迴延遲 10 秒 / 8 秒）；Lv1 只係弱啲（80%），唔係慢啲。「x3 除足」有一個明講例外：阿薩格熔核循環保持 HOT 160 / VENT 100 tick（Lv5 140 / 90），因為三分一 VENT 短到走唔切去打佢。</p>
+      <ul>
+        <li>A：照上面寫</li>
+        <li>B：Lv3 起普通招式都快少少（出招間隔 x0.8 / x0.75 / x0.65）</li>
+        <li>C：Lv1 特登放慢，幫新手</li>
+        <li>D：Lv5 大招之間設 25 秒底線（每場約 4 個，唔係 5 個）</li>
+        <li>E：<b>高層預警長度</b>：你 2026-12-03 話想高層預警短啲；第二版冇縮短任何預警，仲加時間（招牌 32 tick、Lv5 英雄 36、每個招式第一次 +10）。(i) 照寫；(ii) 由 Lv4 起普通預警短啲（底線 24 tick、招牌 28、大招唔變）；(iii) (ii) 但要 Lv5 clone 試玩證明睇得清先做。</li>
+      </ul>
+      <p><span class="mk prop">我哋預設</span> A；阿薩格例外保留；E 揀 (i) 出第一版，之後 (iii)。</p>
+    </li>
+    <li><b>強度同戰鬥長度</b>
+      <p>Boss 血量傷害分法：血量 p^0.6、傷害 p^0.4（Lv5 血量 x2.63、傷害 x1.90），唔係你小怪表嗰種平分；狂暴跟額外血量加（Lv5 寧錄王 752 秒）。設計長度：Lv1 守衛約 45 至 60 秒，Lv5 寧錄王約 5 至 6 分鐘。Lv1 第1組唔重罰任何流派（克制由 Lv2 起開）。</p>
+      <ul>
+        <li>A：照寫</li>
+        <li>B：另一個分法、另一個長度，或者即使 Lv1 都每隻一個重克</li>
+      </ul>
+      <p><span class="mk prop">我哋預設</span> A，照寫。</p>
+    </li>
+    <li><b>每級獎勵</b>
+      <p>方案 A 慷慨 x1 / x2 / x3.5 / x5.5 / x8（Lv5 通關約 1184）加失敗規則，或者方案 B 保守 x1 / x1.4 / x2 / x2.8 / x4。兩個 Lv1 都守住而家嘅 103。</p>
+      <ul>
+        <li>每週 +60 / +150 要唔要跟級別縮放？</li>
+      </ul>
+      <p><span class="mk prop">我哋預設</span> A，每週固定。</p>
+    </li>
+    <li><b>記憶碎片</b>
+      <p>我哋嘅數字：每階 3 / 6 / 12 / 24 塊，每塊 30 殘憶（B 之下 20），掉落 20 至 100%（按級）。</p>
+      <ul>
+        <li>(a)「第4級先到而家既機率」係而家正常機率，定係而家買咗 x2 嘅機率？</li>
+        <li>(b) 已經買咗記憶行（27 / 72）嘅玩家：全額退殘憶，由佢擊殺數賺到嘅階開始；定係轉換（level 1 → 第 2 階，level 2 → 第 4 階）？</li>
+        <li>(c) 第 5 階：淨係機率更高（x1.5），定係加「記憶開局高一級」？</li>
+        <li>(d) 我哋將「記憶碎片」讀做樹入面嘅 Boss 記憶行（K5_&lt;boss&gt;）：啱唔啱？仲有，你 21:46 嗰個「或者」（買碎片或者掉落，儲齊升階）係計劃，定係同一般五級行並排嘅其中一個選項？</li>
+      </ul>
+      <p><span class="mk prop">我哋預設</span> 正常機率、退款、x1.5 加高一級；(d) 當「記憶碎片」係殘憶樹嘅 Boss 記憶，用碎片（買或者跌）升階。</p>
+    </li>
+    <li><b>寧錄王嘅位置，同 Lv4 開之前嘅空檔</b>
+      <p>喺你嘅階梯下面，淨係 Lv4 / Lv5 去到第32層；Lv4 要等獅子同袋起好先開（步驟 6）。</p>
+      <ul>
+        <li>A：照寫，Lv4 開之前冇寧錄王</li>
+        <li>B：Lv3 都去到第32層</li>
+        <li>C：Lv2 / Lv3 通關後加一道可選嘅第32層門（用嗰級強度，冇額外獎勵）</li>
+        <li>D：Lv4 開之前保留而家 32 層塔，做額外「舊塔」選擇</li>
+      </ul>
+      <p><span class="mk prop">我哋預設</span> 階梯用 A，加空檔期用 D。</p>
+    </li>
+    <li><b>抽 Boss（Lv4 / Lv5 字眼）</b>
+      <p>你寫 Lv4 「隨機抽boss」、Lv5 「所有boss隨機抽」，字眼唔同。有冇分別？（例如 Lv5 = 任何 Boss 去任何守衛層，或者阿薩格淨係 Lv5。）定係兩級都係同一個逐層抽法？阿薩格：淨係 Lv4 / Lv5 第10層抽？入口預覽：</p>
+      <ul>
+        <li>A：Lv2-3 顯示可能嘅三人組，隱藏抽中嗰組；Lv4-5 顯示剪影，寧錄王完整顯示</li>
+        <li>B：入口就顯示真實抽果</li>
+      </ul>
+      <p><span class="mk prop">我哋預設</span> Lv4 同 Lv5 同一個逐層抽法，阿薩格兩級都有，抽果隱藏。</p>
+    </li>
+    <li><b>小怪行同提早開 Lv2</b>
+      <p>多一倍 = x2。多2倍係 x3、多4倍係 x5（嚴格），定係 x2 同 x4？精英每波有上限，所以「多」係指佔一波嘅比例大啲，唔係數量多。元素 x2 至 x3 係乘一個未起好嘅遞增，要先起。</p>
+      <ul>
+        <li>A：嚴格（x3 / x5），步驟 1 就開 Lv2 但標明冇「元素怪多2倍」同「大技快50%」（揀級畫面標明）</li>
+        <li>B：x2 / x4，同／或者等晒佢哋起好先開 Lv2</li>
+      </ul>
+      <p><span class="mk prop">我哋預設</span> 嚴格讀法；Lv2 早開，標明。</p>
+    </li>
+    <li><b>Boss 放人類大招</b>
+      <p>用「Boss 放嘅人類大招」嗰份表（先用自己記憶技，同組唔重覆；時空鎖鏈改名金印封身：金色圓筒印章壓落同慢）。</p>
+      <ul>
+        <li>有冇想換邊隻？</li>
+        <li>Lv4 「更多技」：A 2 招同 Lv3 一樣，B 3 招同 Lv5 一樣。</li>
+        <li>開場用標題顯示（血條圖示要等你嘅自訂血條），定係第一次放先知？</li>
+      </ul>
+      <p><span class="mk prop">我哋預設</span> 照表，Lv4 2 招，開場標題。</p>
+    </li>
+    <li><b>新招式組</b>
+      <p>你鍾唔鍾意：第3組重做（拉瑪什圖擲你接嘅名牌；洪巴巴引入雪松樁、咆哮喺佢面具前面封住；塞彌拉彌斯嘅花裙你去剪；鴿子 / 藤 / 瓶刪走）；帕祖祖四隻翼打得爛；莉莉圖「跑贏夢影」；吉爾伽美什新大招黃金天秤・王裁（住手裁決），反擊只係輕克（第1組 FM / GC 冇重克）；塞彌拉彌斯嘅大招靠成場戰鬥備好（白花代幣）；每隻 Lv5 一條新規則？</p>
+      <ul>
+        <li>大招名：蝗天熱風、千咒落、永夜搖籃、八目熔獄、天牛崩山、七首天災、萬木葬林、黃金天秤・王裁、冥界開門、巴比倫枯雨：保留定改名？</li>
+      </ul>
+      <p><span class="mk prop">我哋預設</span> 全部照寫。</p>
+    </li>
+    <li><b>召喚師、測試同起嘅次序</b>
+      <ul>
+        <li>(a) /tower recall 作為召喚師對帕祖祖瘟疫同冥后徵召嘅答案：Boss 戰入面免費畀每個召喚師，定係保持係買嘅 S_RECALL 行（咁打爛冥心（靈魂之心）同瘟疫跳 3 次上限就係免費答案）？</li>
+        <li>(b) 好幾個反制要伺服器分得出 DoT 同直接傷害：先跑呢個 clone 測試？（唔過嘅話，DOT 喺拉瑪什圖、洪巴巴、塞彌拉彌斯、吉爾伽美什變普通。）</li>
+        <li>(c) 先喺而家嘅身體同通用場地起機制，模型同浮島做好一隻換一隻；定係等？</li>
+        <li>(d) 邊個、幾時喺 clone 審核塞彌拉彌斯同阿薩格？</li>
+      </ul>
+      <p><span class="mk prop">我哋預設</span> 召回喺 Boss 戰免費；先測試；而家起，做好先換；審核喺步驟 5 / 6。</p>
+    </li>
+  </ol>
+</section>
+
+<!-- ========== 7. 獎勵同記憶碎片 ========== -->
+<section id="rewards">
+  <h2 class="sec-title">獎勵同記憶碎片 <span class="mk prop">建議</span></h2>
+
+  <h3 class="sub-title">而家嘅獎勵（事實）</h3>
+  <ul>
+    <li>每層：第 1 至 9 層各 1、第10層 5、第 11 至 19 層各 2、第20層 15、第 21 至 25 層各 3、第 26 至 29 層各 4、第30層 25、第31層 5、第32層 40。<b>到第30層共 103，到第32層共 148。</b></li>
+    <li>失敗嘅局都照同一份每層表出。未用嘅塔魂最多 +10%。</li>
+    <li>每週：自己首通 +60，當週第一局 +150。<code>weekExtraMemMax: 1000</code> 只限每週嗰層，唔限每層獎勵。</li>
+  </ul>
+
+  <h3 class="sub-title">原則</h3>
+  <p>打得過一級嘅流派，每小時嘅殘憶要隨級升；Lv1 唔可以比而家同樣層數出得少（新手價錢 2026-11-30 平咗 <span class="mk own">你決定咗</span>；初稿 Lv1 x0.7 = 72 就違反）。你想要更大嘅經濟：「殘憶既價錢都可以還原返下一階既價錢，而且增加多啲上限」、「越難打既難度就會有越多既殘憶收穫」 <span class="mk own">你決定咗 2026-12-05，你嘅原話</span>。</p>
+  <p>每級一局嘅時間（第一版估計，單人，未量）：Lv1 25 分鐘、Lv2 30、Lv3 38、Lv4 48、Lv5 60。初稿 x0.7 / 1.0 / 1.4 / 1.6 / 2.2 即係每小時 173 / 206 / 227 / 296 / 326：Lv3 比 Lv2 每小時只多 10%，但要打 150% 強度，理性嘅玩家會一直刷 Lv2。</p>
+
+  <h3 class="sub-title">兩個方案</h3>
+  <div class="tbox" tabindex="0" role="region" aria-label="獎勵方案表，可以左右掃">
+    <table class="t-wide t-num">
+      <thead><tr><th></th><th>Lv1</th><th>Lv2</th><th>Lv3</th><th>Lv4</th><th>Lv5</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">層數（基本獎勵）</th><td>30（103）</td><td>30（103）</td><td>30（103）</td><td>32（148）</td><td>32（148）</td></tr>
+        <tr><th scope="row">A 慷慨：倍數</th><td>x1</td><td>x2</td><td>x3.5</td><td>x5.5</td><td>x8</td></tr>
+        <tr><th scope="row">A 每局 / 每小時</th><td>103 / 247</td><td>206 / 412</td><td>361 / 570</td><td>814 / 1018</td><td>1184 / 1184</td></tr>
+        <tr><th scope="row">B 保守：倍數</th><td>x1</td><td>x1.4</td><td>x2</td><td>x2.8</td><td>x4</td></tr>
+        <tr><th scope="row">B 每局 / 每小時</th><td>103 / 247</td><td>144 / 288</td><td>206 / 325</td><td>414 / 518</td><td>592 / 592</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li>兩個方案每小時都隨級升，Lv1 都守住而家嘅 103。B 嘅 Lv2 每小時只領先 Lv1 17%，所以 B 之下好多人會留喺 Lv1。</li>
+    <li><b>每級首通獎勵</b>（每個玩家每級一次）：A 100 / 250 / 500 / 1000 / 2000；B 50 / 150 / 300 / 600 / 1200；另加 3 塊玩家自己揀嘅記憶嘅碎片。每週 +60 / +150 保持固定，除非你想跟級別縮放（Q7）。</li>
+    <li><b>失敗嘅局</b>：A 之下 Lv5 死喺第20層仍然出 47 x 8 = 376，多過 Lv2 通關。規則：失敗嘅局只喺打低最後一隻守衛之前乘級別倍數，之後 x1。</li>
+    <li><b>我哋建議 A</b>，加失敗規則、價錢還原一階、上限提高；B 係後備，如果一個星期之後棵樹買空得太快。睇第一個星期嘅賬（每個玩家每日嘅殘憶）。</li>
+  </ul>
+
+  <h3 class="sub-title">Boss 記憶碎片 <span class="mk prop">建議</span></h3>
+  <p>你嘅意念就係你嗰兩個訊息（2026-12-05，原話，喺 spec 檔） <span class="mk own">你決定咗：你嘅原話</span></p>
+  <ul>
+    <li>（21:40 UTC）「而殘憶強化個到既記憶碎片都要改一改，而家太平了，要貴啲，而且抽到機率太高了，可以變成5級，第4級先到而家既機率。比玩家有多一個要打塔去升級既動力」</li>
+    <li>（21:46 UTC）「或者整成幾個階段，可以用殘憶去買碎片，而打贏個個boss都有機會掉落碎片，儲齊幾個碎片就可以升一階，越高階需要越多碎片。」</li>
+  </ul>
+  <p>21:46 嗰個訊息由「或者」開頭：係另一個做法，未係決定。「記憶碎片」我哋（協調員）讀做樹入面嘅 Boss 記憶行（K5_&lt;boss&gt;，帕祖祖之憶、王之財寶……）：<b>要你確認</b>（Q8 d）。下面所有數字都係 <span class="mk prop">建議（協調員）</span>。</p>
+  <p>協調員嘅第一批數字 <span class="mk prop">建議（協調員）</span>：第一次殺就第 1 階；第 2 至 5 階要 3 / 6 / 12 / 24 塊碎片（共 45）；出現權重係而家嘅 x0.25 / 0.5 / 0.75 / 1.0 / 1.5；一塊碎片 30 殘憶；每個記憶自己計自己嘅階（咁亦補返而家嘅漏洞：一隻 Boss 嘅 K5 level 2 會令十個記憶全部 x2）。</p>
+  <p>檢查：淨靠掉落慢得離譜（一隻指定 Boss 每次通關得約 0.13 至 0.33 塊：要 135 至 360 次通關先到第 5 階）。用 30 買：一個記憶到第 4 階 = 630，到第 5 階 = 1350；十個全到第 5 階 = 13,500 = A 之下 66 局 Lv2（而家同樣「所有記憶 x2」要 99）。吻合「要貴啲，抽到機率太高」。</p>
+  <h4>調整後嘅建議 <span class="mk prop">建議（協調員）</span></h4>
+  <ol>
+    <li>階同數量如上；出現權重 x0.25 / 0.5 / 0.75 / 1.0 / 1.5 乘而家嘅基本機率（Q8：「而家嘅機率」係正常，定買咗 x2？）。</li>
+    <li>掉落機率 Lv1 至 Lv5：20 / 30 / 45 / 65 / 100%，一次掉 1 / 1 / 1 / 2 / 3 塊。喺第30層戰鬥殺咗嘅聯Boss神獸，同喺寧錄王形態 3 殺咗嘅 Lv5 英雄，各自單獨計一次掉落。</li>
+    <li>價錢：A 之下 30，B 之下 20（一個記憶升到第 5 階，兩個方案都係約 6.5 局 Lv2）。</li>
+    <li>每級首通俾 3 塊自己揀嘅記憶嘅碎片。</li>
+    <li>第 5 階選項：加「呢個記憶開局高一級」（舊行字，而家按 code 冇作用） <span class="mk prop">新做 S</span>（Q8）。</li>
+    <li>已經買咗行（27 / 72）嘅玩家：預設全額退殘憶，加返佢擊殺數賺到嘅階（Q8）。</li>
+  </ol>
+  <div class="panel">
+    <h4>而家 code 點做（2026-12-05 21:55 UTC 睇 tower_full_38）</h4>
+    <ul>
+      <li>十行 K5_&lt;boss&gt;（冇寧錄王），每行兩級，價錢 27 同 72。行字：level 1 = 記憶由 Lv2 起；level 2 = 記憶出現機率兩倍。</li>
+      <li>打低嗰隻 Boss 一次就解鎖嗰個記憶。一局最多拎一個記憶，拎咗就唔再出其他記憶卡。</li>
+      <li>出現權重：每張祝福卡嘅種類比例：數值 70、機制 18、雙刃 8、記憶 4、工具 15。記憶嗰份分俾合適嘅已解鎖記憶。守衛揀選畫面淨係用機制 / 雙刃 / 記憶。</li>
+      <li>Level 2：只要出現嘅記憶入面最高嘅 K5 級數係 2，<b>所有</b>記憶卡 x2。所以一隻 Boss 嘅 level 2（27 + 72 = 99 殘憶）就令十個記憶全部加倍。</li>
+      <li>Level 1：按 code 淨係寫一行 log，冇實際作用（未喺遊戲查證）。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========== 3. 三組王 ========== -->
+<section id="groups">
+  <h2 class="sec-title">三組王 <span class="mk prop">建議</span></h2>
+  <p>檢查規則：每組入面，冇一個流派俾三隻 Boss 全部克住，亦冇一個流派三隻全部有利。三組都過。每個流派喺每隻 Boss 面前嘅結果見「克制表」，每格都係單人都成立。重克 / 輕克後面嘅 Lv 數字 = 由嗰級起先有。</p>
+  <div class="panel">
+    <h4>流派簡稱</h4>
+    <dl class="build-grid">
+      <div><dt>TB</dt><dd>坦克格鬥</dd></div>
+      <div><dt>2H</dt><dd>雙手暴擊近戰</dd></div>
+      <div><dt>FM</dt><dd>快攻 / 大招近戰</dd></div>
+      <div><dt>CA</dt><dd>範圍法師</dd></div>
+      <div><dt>DOT</dt><dd>元素持續傷害</dd></div>
+      <div><dt>AR</dt><dd>弓 / 弩</dd></div>
+      <div><dt>SU</dt><dd>召喚</dd></div>
+      <div><dt>SP</dt><dd>輔助 / 冷卻循環</dd></div>
+      <div><dt>CC</dt><dd>控制法師</dd></div>
+      <div><dt>GC</dt><dd>玻璃大炮</dd></div>
+      <div><dt>LE</dt><dd>吸血 / 狂戰</dd></div>
+      <div><dt>HT</dt><dd>重型慢速坦克</dd></div>
+    </dl>
+  </div>
+
+  <div class="panel">
+    <h4>一個玩法一個主人</h4>
+    <div class="tbox" tabindex="0" role="region" aria-label="玩法歸屬表，可以左右掃">
+      <table class="t-wide">
+        <thead><tr><th>玩法</th><th>留喺</th><th>唔畀</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">減回血（受療 -50%）</th><td><b>拉瑪什圖</b>熱病</td><td>七頭蛇（蛇毒改成企喺前面疊層）</td></tr>
+          <tr><th scope="row">控制免疫</th><td><b>恩奇都</b>野性</td><td>洪巴巴（控制打得中佢）</td></tr>
+          <tr><th scope="row">拉最遠成員</th><td><b>吉爾伽美什</b>金門牽引</td><td>拉瑪什圖（佢條鏈係鎖圈，唔拉）</td></tr>
+          <tr><th scope="row">Boss 打召喚物</th><td><b>帕祖祖</b>（瘟疫）、<b>冥后</b>（徵召）</td><td>吉爾伽美什、莉莉圖（召喚物慢慢爆分身）、塞彌拉彌斯（召喚物打中而家幫手剪花苞）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">另一條規則：每隻 Boss 嘅大招判定都唔同款，邊隻係咩判定見「每隻 Boss」嘅表。</p>
+  </div>
+
+  <div class="cards">
+    <article class="panel">
+      <h3>第1組：帕祖祖 / 恩奇都 / 吉爾伽美什（教學組）</h3>
+      <p>Lv1 一定打呢組，所以每隻教一樣預警嘅規矩：</p>
+      <ul>
+        <li><b>帕祖祖</b>（第10層）教你<b>企邊度</b>，同<b>打爛一個部位會改變戰鬥</b>：風、環、圈、翼。</li>
+        <li><b>恩奇都</b>（第20層）教你<b>殺乜嘢</b>：泥塊、小怪、符文板。</li>
+        <li><b>吉爾伽美什</b>（第30層）教你<b>幾時停手</b>：佢嘅架勢、安全帶、裁決。</li>
+      </ul>
+      <dl class="kv">
+        <div><dt>帕祖祖</dt><dd><span class="tag h">重克</span> SU（Lv2 起：瘟疫印喺召喚物之間跳；答案：召回清走、最多跳 3 次）；<span class="tag s">輕克</span> AR（Lv2 起：逆風射）、HT（風推你）；<span class="tag f">有利</span> TB、2H（俯衝窗口打翼 x2）、SP（任何清除都清走瘟疫）</dd></div>
+        <div><dt>恩奇都</dt><dd><span class="tag h">重克</span> CC（Lv2 起：野性計量條）；<span class="tag s">輕克</span> DOT（泥身甩晒 DoT 層數）、TB（擒抱投擲）；<span class="tag f">有利</span> SU、CA（碎塊同小怪）</dd></div>
+        <div><dt>吉爾伽美什</dt><dd><span class="tag h">重克</span> 冇；<span class="tag s">輕克</span> FM、GC（Lv2 起：王之審視反擊，停手 2 秒）、SP（金門牽引拉最遠）；<span class="tag f">有利</span> TB、HT（佢近戰決鬥）、DOT（Lv2 起：DoT 唔觸發反擊同裁決）</dd></div>
+      </dl>
+      <ul>
+        <li><b>易打</b>：TB、2H、LE、DOT。啱教學級。</li>
+        <li><b>難打</b>：第10層 SU、第20層 CC，每個只俾一隻 Boss 克。FM / GC 喺呢組只遇到輕克（Q13）。</li>
+        <li><b>Lv1 呢組冇 Boss 重罰任何流派</b>（瘟疫唔跳、野性關、反擊只擊退），啱教學級（Q6）。</li>
+        <li><b>檢查</b>：TB F、s、F；SU H、F、·；SP F、·、s。過。</li>
+      </ul>
+    </article>
+
+    <article class="panel">
+      <h3>第2組：莉莉圖 / 穆什瑪赫 / 冥后（黑暗入面，乜俾人奪走）</h3>
+      <p>莉莉圖奪走你嘅視線同邊個係真；七頭蛇奪走你喺佢面前嘅落腳位；冥后奪走你嘅祝福同你嘅亡者。</p>
+      <dl class="kv">
+        <div><dt>莉莉圖</dt><dd><span class="tag h">重克</span> CA（範圍傷害爆分身，每爆一個佢回血）；<span class="tag s">輕克</span> AR（黑暗）、DOT（分散爆分身）、SU（召喚物慢慢爆分身）、HT（Lv3 起：第3階段回聲）；<span class="tag f">有利</span> FM</dd></div>
+        <div><dt>穆什瑪赫</dt><dd><span class="tag h">重克</span> TB、2H（企喺正面蛇毒疊層；咬、尾、吐息蓋晒所有近戰角度）；<span class="tag s">輕克</span> LE、HT；<span class="tag f">有利</span> AR、CA、CC</dd></div>
+        <div><dt>冥后</dt><dd><span class="tag h">重克</span> SU（冥府徵召搶走召喚物；答案：召回、打爛冥心）、SP（過門失敗封祝福，逆生之儀搶回血）；<span class="tag s">輕克</span> DOT（只係混沌 DoT：佢嘅亡者抗混沌）；<span class="tag f">有利</span> 2H</dd></div>
+      </dl>
+      <ul>
+        <li><b>易打</b>：FM、CC、AR。</li>
+        <li><b>難打</b>：SU 同 SP（冥后）、CA（莉莉圖）、TB 同 2H 撞七頭蛇。</li>
+        <li><b>檢查</b>：SU s、·、H；TB ·、H、·。過。呢組最難係 SU。</li>
+      </ul>
+    </article>
+
+    <article class="panel">
+      <h3>第3組：拉瑪什圖 / 洪巴巴 / 塞彌拉彌斯（詛咒、森林、中毒花園）</h3>
+      <p>成組教一樣技：<b>因為 Boss 俾你睇嘅嘢，喺啱嘅時間行去啱嘅位置</b>。拉瑪什圖擲你個名（接住佢）；洪巴巴衝撞（放樁，後來放花床喺佢路上）；塞彌拉彌斯生花苞（開花前剪走）。</p>
+      <dl class="kv">
+        <div><dt>拉瑪什圖</dt><dd><span class="tag h">重克</span> LE（熱病：受療 -50%、吸血失效；答案：接名牌得護符）；<span class="tag s">輕克</span> GC（接漏嘅名牌疊咒）、HT（接牌要行）、SP（熱病削回血）；<span class="tag f">有利</span> DOT（DoT 塗花佢刻嘅字：好接）、AR（射緊都夠得到每個落點）</dd></div>
+        <div><dt>洪巴巴</dt><dd><span class="tag h">重克</span> AR（林蔭：4 個以上光輝亮住時，10 格外傷害 -50%；答案：引佢衝入雪松樁）；<span class="tag s">輕克</span> CA（同樣減傷同答案）；<span class="tag f">有利</span> DOT（DoT 令背上嘅花園枯萎）、2H（撞樁暈 x1.3）、TB（喺佢面具前面封住咆哮）</dd></div>
+        <div><dt>塞彌拉彌斯</dt><dd><span class="tag h">重克</span> HT（每個循環花床 + 露台 + 露水；答案：剪花裙）；<span class="tag s">輕克</span> DOT（DoT 令花苞長多；答案：夾住打直接傷害）、TB（種子落喺近戰範圍）；<span class="tag f">有利</span> SU（召喚物打中剪花苞）、FM（打得多）、AR（遠程剪）</dd></div>
+      </dl>
+      <ul>
+        <li><b>易打</b>：DOT（F、F、s）、2H、FM、SU、CC（呢組冇人牆住控制）。</li>
+        <li><b>難打</b>：第10層 LE、第20層 AR、第30層 HT，每個都有局內答案。</li>
+        <li><b>檢查</b>：HT s、·、H；DOT F、F、s；AR F、H、F；TB ·、F、s；GC s、·、·；LE H、·、·。過。</li>
+        <li><b>只限組隊嘅額外</b>：拉瑪什圖鷹爪撲打落單成員（罰獨自風箏）、洪巴巴鹿角印、聯Boss鹿角印；單人每格都成立。</li>
+        <li>呢組三個 DoT 利好（塗花、枯萎、花苞）要伺服器分得出 DoT 同直接傷害（測試服驗證 1）。如果唔得：塗花計所有傷害、枯萎取消、花苞只靠時間長；DOT 喺三隻都變普通。</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<!-- ========== 8. 克制表 ========== -->
+<section id="matrix">
+  <h2 class="sec-title">克制表 <span class="mk prop">建議</span></h2>
+  <p>睇法：H = 重克、s = 輕克、· = 普通、F = 有利。字母後面嘅 Lv = 由嗰級起先有（低過就係 ·）。每格單人都成立，淨係組隊先有嘅效果唔入表（喺下面）。Lv1 只會遇帕祖祖 / 恩奇都 / 吉爾伽美什。</p>
+  <div class="legend" aria-label="圖例">
+    <div><span class="sw cell-H">H</span> 重克</div>
+    <div><span class="sw cell-s">s</span> 輕克</div>
+    <div><span class="sw cell-n">·</span> 普通</div>
+    <div><span class="sw cell-F">F</span> 有利</div>
+  </div>
+  <div class="tbox" tabindex="0" role="region" aria-label="克制表，可以左右掃，第一欄會定住">
+    <table class="matrix">
+      <thead>
+        <tr><th>流派</th><th>帕祖祖</th><th>拉瑪什圖</th><th>莉莉圖</th><th>阿薩格</th><th>恩奇都</th><th>穆什瑪赫</th><th>洪巴巴</th><th>吉爾伽美什</th><th>冥后</th><th>塞彌拉彌斯</th><th>寧錄王</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">TB 坦克格鬥</th><td class="cell-F">F</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-s">s</td><td class="cell-s">s</td><td class="cell-H">H</td><td class="cell-F">F</td><td class="cell-F">F</td><td class="cell-n">·</td><td class="cell-s">s</td><td class="cell-n">·</td></tr>
+        <tr><th scope="row">2H 雙手暴擊</th><td class="cell-F">F</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-H">H</td><td class="cell-F">F</td><td class="cell-n">·</td><td class="cell-F">F</td><td class="cell-n">·</td><td class="cell-s">s</td></tr>
+        <tr><th scope="row">FM 快攻近戰</th><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-F">F</td><td class="cell-F">F</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-s">s Lv2</td><td class="cell-n">·</td><td class="cell-F">F</td><td class="cell-n">·</td></tr>
+        <tr><th scope="row">CA 範圍法師</th><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-H">H</td><td class="cell-s">s</td><td class="cell-F">F</td><td class="cell-F">F</td><td class="cell-s">s</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td></tr>
+        <tr><th scope="row">DOT 元素持續傷害</th><td class="cell-n">·</td><td class="cell-F">F</td><td class="cell-s">s</td><td class="cell-s">s</td><td class="cell-s">s</td><td class="cell-n">·</td><td class="cell-F">F</td><td class="cell-F">F Lv2</td><td class="cell-s">s（混沌）</td><td class="cell-s">s</td><td class="cell-n">·</td></tr>
+        <tr><th scope="row">AR 弓弩</th><td class="cell-s">s Lv2</td><td class="cell-F">F</td><td class="cell-s">s</td><td class="cell-F">F</td><td class="cell-n">·</td><td class="cell-F">F</td><td class="cell-H">H</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-F">F</td><td class="cell-n">·</td></tr>
+        <tr><th scope="row">SU 召喚</th><td class="cell-H">H Lv2</td><td class="cell-n">·</td><td class="cell-s">s</td><td class="cell-n">·</td><td class="cell-F">F</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-H">H</td><td class="cell-F">F</td><td class="cell-F">F</td></tr>
+        <tr><th scope="row">SP 輔助冷卻循環</th><td class="cell-F">F</td><td class="cell-s">s</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-s">s</td><td class="cell-H">H</td><td class="cell-n">·</td><td class="cell-F">F</td></tr>
+        <tr><th scope="row">CC 控制法師</th><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-F">F</td><td class="cell-H">H Lv2</td><td class="cell-F">F</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td></tr>
+        <tr><th scope="row">GC 玻璃大炮</th><td class="cell-n">·</td><td class="cell-s">s</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·（Lv5 s）</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-s">s Lv2</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-H">H</td></tr>
+        <tr><th scope="row">LE 吸血狂戰</th><td class="cell-n">·</td><td class="cell-H">H</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-s">s</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td><td class="cell-n">·</td></tr>
+        <tr><th scope="row">HT 重型慢速坦克</th><td class="cell-s">s</td><td class="cell-s">s</td><td class="cell-s">s Lv3</td><td class="cell-H">H</td><td class="cell-n">·</td><td class="cell-s">s</td><td class="cell-n">·</td><td class="cell-F">F</td><td class="cell-n">·</td><td class="cell-H">H</td><td class="cell-s">s</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">呢個表闊，左右掃，第一欄會定住。三個 DOT 利好（拉瑪什圖、洪巴巴、吉爾伽美什）同 DOT 喺塞彌拉彌斯嘅輕克，要靠測試服驗證 1（分得出 DoT 同直接傷害）。唔過嘅話，嗰啲格變普通。</p>
+
+  <div class="panel">
+    <h4>只限組隊嘅效果（唔入表）</h4>
+    <ul>
+      <li>拉瑪什圖鷹爪撲打落單成員（罰組隊入面獨自風箏嘅人）。</li>
+      <li>洪巴巴嘅鹿角印同 G3 聯Boss嘅鹿角印。</li>
+      <li>召喚物算身體，所以有召喚師嘅隊伍令帕祖祖瘟疫跳得更快。</li>
+      <li>預警上限同區域預算係每場戰鬥，唔係每個玩家。</li>
+    </ul>
+    <h4>每個 H 喺局內嘅答案</h4>
+    <div class="tbox" tabindex="0" role="region" aria-label="每個重克嘅答案表，可以左右掃">
+      <table class="t-wide">
+        <thead><tr><th>流派喺佢嘅 H</th><th>玩家控制得到嘅答案</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">TB / 2H 撞穆什瑪赫</th><td>企出前方 120°；斷頸清蛇毒；有嘅話揀遠程起手卡</td></tr>
+          <tr><th scope="row">CA 撞莉莉圖</th><td>分身期間用單體技；影子圈顯示真身</td></tr>
+          <tr><th scope="row">AR 撞洪巴巴</th><td>引衝撞撞亮咗嘅樁；近嘅話封住咆哮；之後遠程就得</td></tr>
+          <tr><th scope="row">SU 撞帕祖祖</th><td>跳 3 次上限；/tower recall 清走；任何清除都清走印</td></tr>
+          <tr><th scope="row">SU 撞冥后</th><td>/tower recall 斷鎖鏈兼 6 秒避開場；打爛冥心（靈魂之心）</td></tr>
+          <tr><th scope="row">SP 撞冥后</th><td>行出逆生之儀；被封祝福喺贏咗嘅門同 G2 嘅頭嗰度返嚟</td></tr>
+          <tr><th scope="row">CC 撞恩奇都</th><td>野性快滿就收手控制；打碎塊</td></tr>
+          <tr><th scope="row">LE 撞拉瑪什圖</th><td>接你個名牌：護符清走同擋住熱病</td></tr>
+          <tr><th scope="row">HT 撞阿薩格</th><td>HOT 期間行出熱圈，VENT 期間打</td></tr>
+          <tr><th scope="row">HT 撞塞彌拉彌斯</th><td>開花前剪花裙（0 粒花苞 = 冇花床）；企喺佢隔籬</td></tr>
+          <tr><th scope="row">GC 撞寧錄王</th><td>復活護符、樓層卡嘅防禦卡、形態 3 嘅殺先後次序</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>表下面檢查過嘅結論</h4>
+    <ul>
+      <li>全表冇 F 嘅流派：<b>LE 同 GC</b>。LE 靠一般近戰頁（拉瑪什圖係佢唯一 H）。GC 而家喺守衛身上冇重克（拉瑪什圖同吉爾伽美什都係輕克），淨係寧錄王；比初稿柔（Q13）。</li>
+      <li>DOT 而家有 3 個 F（拉瑪什圖、洪巴巴、吉爾伽美什），冇 H（初稿：0 個 F、1 個 H）。</li>
+      <li><b>最受罰嘅流派：HT</b>（阿薩格 H、塞彌拉彌斯 H、另外五隻 s、一個 F）。真實通關裡面要睇住。</li>
+      <li>TB 有 3 個 F（帕祖祖、洪巴巴、吉爾伽美什；拉瑪什圖初稿嘅 F 係淨組隊，已刪），1 個 H（七頭蛇）。</li>
+      <li>每組檢查（單人）：G1 最難 SU（H Lv2、F、·）、CC（·、H Lv2、·），最易 TB（F、s、F）。G2 最難 SU（s、·、H）、SP（·、·、H），最易 FM（F、·、·）、CC（·、F、·）。G3 最難 HT（s、·、H）、LE（H、·、·），最易 DOT（F、F、s）、AR（F、H、F）。冇流派三隻全克或者三隻全有利：過。</li>
+      <li>Lv4 / Lv5 逐層抽（第10層 {帕、拉、莉、阿}、第20層 {恩、穆、洪}、第30層 {吉、冥、塞}）：一個流派喺守衛層最多 2 個重克：SU（帕祖祖 + 冥后）同 HT（阿薩格 + 塞彌拉彌斯），各 1/12。「三層全有利」路線：AR 1/18，TB / DOT / 2H 各 1/36；隨機級可以接受，唔設重抽。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========== 2. 五級難度 ========== -->
+<section id="levels">
+  <h2 class="sec-title">五級難度</h2>
+
+  <h3 class="sub-title">你嘅表 <span class="mk own">你決定咗</span></h3>
+  <div class="tbox" tabindex="0" role="region" aria-label="五級難度表，可以左右掃">
+    <table class="t-wide">
+      <thead><tr><th></th><th>Lv1</th><th>Lv2</th><th>Lv3</th><th>Lv4</th><th>Lv5</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">最高層數</th><td>30</td><td>30</td><td>30</td><td>32</td><td>32</td></tr>
+        <tr><th scope="row">強度（對比而家）</th><td>80%</td><td>100%</td><td>150%</td><td>250%</td><td>500%</td></tr>
+        <tr><th scope="row">元素怪</th><td>正常</td><td>多2倍</td><td>多2.5倍</td><td>多3倍</td><td>多3倍</td></tr>
+        <tr><th scope="row">暗殺怪</th><td>冇</td><td>有</td><td>多150%</td><td>多200%</td><td>多200%</td></tr>
+        <tr><th scope="row">精英怪比例</th><td>正常</td><td>正常</td><td>多一倍</td><td>多2倍</td><td>多4倍</td></tr>
+        <tr><th scope="row">守衛 Boss</th><td>固定第1組</td><td>第1或第2組</td><td>第1、2或3組</td><td>隨機抽boss</td><td>所有boss隨機抽</td></tr>
+        <tr><th scope="row">聯Boss技</th><td>冇</td><td>冇</td><td>有</td><td>有</td><td>有</td></tr>
+        <tr><th scope="row">額外 Boss 技</th><td>-</td><td>-</td><td>2招人類超稀有大技</td><td>「更多」</td><td>3招超稀有大技</td></tr>
+        <tr><th scope="row">大技速度</th><td>-</td><td>+50%</td><td>+100%</td><td>+100%</td><td>+200%</td></tr>
+        <tr><th scope="row">寧錄王</th><td>冇</td><td>冇</td><td>冇</td><td>有（獅子）</td><td>有，第3形態召第30層冇抽到嘅另外2隻王</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">呢個表闊，左右掃。</p>
+
+  <h3 class="sub-title">三組王（第30層 / 第20層 / 第10層） <span class="mk own">你決定咗</span></h3>
+  <ul>
+    <li><b>第1組</b>：吉爾伽美什 / 恩奇都 / 帕祖祖</li>
+    <li><b>第2組</b>：冥后 / 七頭蛇 穆什瑪赫 / 莉莉圖</li>
+    <li><b>第3組</b>：空庭女王 塞彌拉彌斯 / 洪巴巴 / 拉瑪什圖</li>
+    <li>阿薩格唔喺任何一組（我哋自己加嘅註）。</li>
+  </ul>
+
+  <h3 class="sub-title">邊隻 Boss 邊級出現</h3>
+  <div class="tbox" tabindex="0" role="region" aria-label="Boss 出現表，可以左右掃">
+    <table class="t-wide">
+      <thead><tr><th>Boss</th><th>Lv1</th><th>Lv2</th><th>Lv3</th><th>Lv4</th><th>Lv5</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">帕祖祖、恩奇都、吉爾伽美什</th><td>一定</td><td>1/2</td><td>1/3</td><td>隨機</td><td>隨機</td></tr>
+        <tr><th scope="row">莉莉圖、七頭蛇、冥后</th><td>-</td><td>1/2</td><td>1/3</td><td>隨機</td><td>隨機</td></tr>
+        <tr><th scope="row">拉瑪什圖、洪巴巴、塞彌拉彌斯</th><td>-</td><td>-</td><td>1/3</td><td>隨機</td><td>隨機</td></tr>
+        <tr><th scope="row">阿薩格 <span class="mk prop">建議</span></th><td>-</td><td>-</td><td>-</td><td>隨機</td><td>隨機</td></tr>
+        <tr><th scope="row">寧錄王</th><td>-</td><td>-</td><td>-</td><td>一定</td><td>一定</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">Lv4 / Lv5 抽 Boss：第10層喺 {帕祖祖、拉瑪什圖、莉莉圖、阿薩格} 抽，第20層喺 {恩奇都、七頭蛇、洪巴巴} 抽，第30層喺 {吉爾伽美什、冥后、塞彌拉彌斯} 抽，最後係寧錄王。你寫 Lv4 「隨機抽boss」、Lv5 「所有boss隨機抽」，字眼唔同；喺你答 Q10 之前，我哋當兩級係同一個逐層抽法。</p>
+
+  <h3 class="sub-title">每級嘅節奏 <span class="mk prop">建議</span></h3>
+  <p>「大技」我哋讀做：大招集氣、招牌機制、Boss 放出嚟嘅人類大招。「快 N%」對呢三樣全額計，一個字都唔少。你寫嘅 +50 / +100 / +100 / +200%，即係速度 s = 1.5 / 2 / 2 / 3，Lv1 係 1（你寫「-」）。大技嘅時間（集氣、跟時間轉嘅招牌、Boss 放人類大招嘅間隔）全部除以 s，除足。每隻 Boss 嘅頁直接寫結果：例如 20 秒嘅刻名，Lv2 變 13.3 秒、Lv3 / Lv4 變 10 秒、Lv5 變 6.7 秒；24 秒嘅咆哮或者盛放，Lv3 / Lv4 變 12 秒、Lv5 變 8 秒。靠血量觸發嘅招牌（冥后嘅門、七頭蛇嘅頭）冇時間可以除，佢哋嘅速度來自集氣同人類大招。<b>一個明講嘅例外</b>：阿薩格嘅熔核循環（見佢嗰頁）。普通招式喺每一級都同而家一樣；只有三條寫明嘅 Boss 級別規則會變：吉爾伽美什嘅架勢（Lv1-2 每 14 秒、Lv3 起每 12 秒）、洪巴巴 P2 嘅衝撞連鎖（Lv3-4 兩下、Lv5 三下）、莉莉圖夢迴嘅重放延遲（10 秒，Lv5 8 秒）。冇其他嘢變速。</p>
+  <div class="tbox" tabindex="0" role="region" aria-label="每級節奏表，可以左右掃">
+    <table class="t-wide t-num">
+      <thead><tr><th>級</th><th>s</th><th>集氣時間</th><th>招牌技間隔</th><th>Boss 放人類大招間隔</th><th>兩個大招最短間隔</th><th>普通招式</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Lv1</th><td>1.0</td><td>48 秒</td><td>x1.0</td><td>-</td><td>30 秒</td><td>x1.0（同而家）</td></tr>
+        <tr><th scope="row">Lv2</th><td>1.5</td><td>32 秒</td><td>x0.67</td><td>-</td><td>20 秒</td><td>x1.0（同而家）</td></tr>
+        <tr><th scope="row">Lv3</th><td>2.0</td><td>24 秒</td><td>x0.5</td><td>30 秒</td><td>15 秒</td><td>x1.0</td></tr>
+        <tr><th scope="row">Lv4</th><td>2.0</td><td>24 秒</td><td>x0.5</td><td>30 秒</td><td>15 秒</td><td>x1.0</td></tr>
+        <tr><th scope="row">Lv5</th><td>3.0</td><td>16 秒</td><td>x0.33</td><td>20 秒</td><td>10 秒</td><td>x1.0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">集氣、間隔 = 秒數細 = 快。Boss 放人類大招嘅基數 60 秒（s=1 時）、集氣基數 48 秒係我哋定嘅，你只講咗加快幾多。</p>
+  <ul>
+    <li>初稿俾 Lv5 招牌 x0.4、大招間隔固定 25 秒（約 +150%，唔係你嘅 +200%）；而家改成 x0.33、20 秒，而且最短間隔跟 s 縮，唔會卡住集氣。</li>
+    <li>初稿將 Lv1 搞到慢過而家，Lv2 普通招式又快咗。你冇要求，刪走。Lv1 易，純粹因為 80% 強度。想 Lv1 再柔啲、Lv3 起普通招式快少少，係問題（Q5），唔係表入面嘅行。</li>
+    <li>Lv5 照字面 x3：集氣 16 秒、一個大招約 7 秒（3 秒前搖 + 約 4 秒特效）、一場打 120 秒，Boss 大概放 5 個大招，約每 23 秒一個。每個判定贏咗傷害變約 12%，考你睇機制，唔係考血量。太密嘅話，旋鈕係設一個最短間隔（Q5），唔係靜靜哋改表。</li>
+  </ul>
+
+  <h3 class="sub-title">大招集氣條 <span class="mk prop">建議</span></h3>
+  <p>已定 <span class="mk own">你決定咗 2026-12-03</span>：每隻 Boss 每級都有集氣條，靠時間加打中玩家嘅預警招充氣，滿咗就放大招；判定贏咗傷害變約 10-15%，特效一定播。以下數字係第一版估計：</p>
+  <ul>
+    <li><b>時間充氣</b>：s=1 時 48 秒，除以 s。上一個大招特效完咗先重新計。</li>
+    <li><b>打中充氣</b>：每中一下預警招 +2% 一次集氣；打中得嚟嘅部分最多佔一次集氣嘅 30%。</li>
+    <li><b>保證</b>：每場第一個大招，最遲喺 Boss 跌到 50% 血放（集氣條直接滿，血條顯示）。聯Boss戰以擁有集氣條嗰隻計 50%。</li>
+    <li><b>特效睇得晒</b>：由保證嗰個大招嘅前搖到特效完，Boss 血量唔會跌穿 30%（超出嘅傷害作廢），所以爆發跳唔過。之後嘅大招冇下限；如果 Boss 喺前搖入面死，大招當死亡場面播，傷害 0。</li>
+    <li>前搖 60 tick，喺行緊嗰招完咗先放。兩個大招最短間隔 = 30 秒 / s。</li>
+  </ul>
+  <div class="tbox" tabindex="0" role="region" aria-label="每場大招次數表，可以左右掃">
+    <table class="t-wide">
+      <thead><tr><th>戰鬥長度（單人）</th><th>Lv1（48 秒）</th><th>Lv2（32 秒）</th><th>Lv3/4（24 秒）</th><th>Lv5（16 秒）</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">45 秒（Lv1 第10層快打）</th><td>1（50% 血，約 22 秒）</td><td>1</td><td>1-2</td><td>2</td></tr>
+        <tr><th scope="row">60-70 秒</th><td>1</td><td>1-2</td><td>2</td><td>3</td></tr>
+        <tr><th scope="row">90-110 秒（而家設定，估計）</th><td>1-2</td><td>2-3</td><td>3-4</td><td>4-5</td></tr>
+        <tr><th scope="row">寧錄王 240 秒（Lv4 目標）</th><td>-</td><td>-</td><td>3-4（王集氣 60 秒）</td><td>-</td></tr>
+        <tr><th scope="row">寧錄王 330 秒（Lv5 目標）</th><td>-</td><td>-</td><td>-</td><td>約 7（王集氣 40 秒）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">寧錄王嘅 通天塔・天墜 如果用守衛嘅集氣，4-6 分鐘會放 8 至 12 次，太多。我哋預設王嘅集氣基數係 120 秒 / s（Lv4 60 秒、Lv5 40 秒）；你話「任何階段都可以出」照舊（Q4）。</p>
+
+  <h3 class="sub-title">強度同時間預算 <span class="mk prop">建議</span></h3>
+  <p>每級一個倍數 p，血量乘 p^0.6、傷害乘 p^0.4（受害者傷害上限本身已經限住傷害）。組隊人數另外再乘 (1 + 0.75(N-1))，同而家一樣。</p>
+  <div class="tbox" tabindex="0" role="region" aria-label="Boss 強度表，可以左右掃">
+    <table class="t-num">
+      <thead><tr><th>級</th><th>p</th><th>血量</th><th>傷害</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Lv1</th><td>0.8</td><td>x0.87</td><td>x0.91</td></tr>
+        <tr><th scope="row">Lv2</th><td>1.0</td><td>x1</td><td>x1</td></tr>
+        <tr><th scope="row">Lv3</th><td>1.5</td><td>x1.28</td><td>x1.18</td></tr>
+        <tr><th scope="row">Lv4</th><td>2.5</td><td>x1.73</td><td>x1.44</td></tr>
+        <tr><th scope="row">Lv5</th><td>5.0</td><td>x2.63</td><td>x1.90</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">Lv2 = 而家嘅 Boss 數值（已包括現時 bossHpMul 1.5 / bossDmg 1.5）。</p>
+  <p><b>點解要時間預算</b>：狂暴時間一到，Boss 每 30 秒加傷害（+50 / 100 / 150 / 200 / 300%），受害者上限會失效；狂暴後 600 秒戰鬥就算輸。傷害分法靠受害者上限，所以每一級嘅戰鬥長度都要遠早過狂暴。</p>
+  <p><b>狂暴規則（每隻 Boss，寧錄王都算）</b>：狂暴 = 行本身嘅狂暴秒數 x max(1, sqrt(W))，W = 血量倍數 x (1 + 額外身體比例：神獸、獅子、英雄)。階段軟時鐘用同一個因數。行本身狂暴而家：第10層 210 秒、第20層 270 秒、第30層 240 秒、寧錄王 420 秒。額外身體比例係估計：神獸 0.25、獅子 0.15、Lv5 英雄 0.22。英雄 0.22 靠一個假設：英雄由佢哋第30層嘅行生出嚟，所以現時淨係守衛先有嘅 <code>bossHpMul 1.5</code> 都乘到佢哋，寧錄王就唔乘；加埋約 5% 因名字之鎖損失嘅傷害。冇呢個假設就係 0.16。</p>
+  <div class="tbox" tabindex="0" role="region" aria-label="時間預算表，可以左右掃">
+    <table class="t-wide t-num">
+      <thead><tr><th>級</th><th>第10層 T / E</th><th>第20層 T / E</th><th>第30層 聯Boss T / E</th><th>寧錄王 T / E</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Lv1</th><td>45 / 210</td><td>55 / 270</td><td>60 / 240（冇聯Boss）</td><td>-</td></tr>
+        <tr><th scope="row">Lv2</th><td>60 / 210</td><td>75 / 270</td><td>80 / 240（冇聯Boss）</td><td>-</td></tr>
+        <tr><th scope="row">Lv3</th><td>70 / 237</td><td>85 / 305</td><td>100 / 303</td><td>-</td></tr>
+        <tr><th scope="row">Lv4</th><td>80 / 277</td><td>95 / 356</td><td>115 / 353</td><td>240 / 592</td></tr>
+        <tr><th scope="row">Lv5</th><td>95 / 340</td><td>110 / 437</td><td>135 / 435</td><td>330 / 752</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">T = 一個啱啱夠力過呢級嘅單人流派嘅設計戰鬥秒數；E = 狂暴。每隻守衛 E 都 >= 2.5 x T，就算只有設計速度 40% 嘅流派都打得完。</p>
+  <ul>
+    <li>Lv5 寧錄王單人連兩隻英雄：W = 2.63 x 1.22 = 3.21；以你 12-03 嘅速度（179 秒打而家寧錄王）約 575 秒工作量，狂暴 420 x sqrt(3.21) = 752 秒。只有你傷害 75% 嘅人要約 766 秒，剛好入第一級狂暴。呢個就係 Lv5 嘅邊緣，係特登。</li>
+    <li>Lv4 寧錄王連獅子：W = 1.99，以你嘅速度約 356 秒，狂暴 592 秒。</li>
+    <li>T 欄假設 Lv5 打得過嘅人比你 12-03 嗰次重手約 1.8 倍；真正第一批 Lv4/5 通關先決定。</li>
+    <li>戰鬥時間基準：你 12-03 單人用私人裝備打：第20層恩奇都 77 秒、第30層冥后 69 秒、第32層寧錄王 179 秒。嗰次喺 bossHpMul 1.5 之前，所以而家同一個人打守衛大概 105-115 秒（估計）。70 秒係最快底線，唔係一般戰鬥。設計目標 45 至 180 秒。</li>
+    <li><b>樓層安全計時要跟（code）</b>：而家守衛戰 900 秒就中止，第32層寫死 1080 秒。Lv5 第20層要 437 + 600 = 1037 秒，Lv5 寧錄王 752 + 600 = 1352 秒，樓層會先中止。改成每場「狂暴 + 失敗等待 + 60 秒」。</li>
+  </ul>
+
+  <h3 class="sub-title">預警底線同上限 <span class="mk prop">建議</span></h3>
+  <div class="panel">
+    <h4>預警底線（跑 code 時夾住）</h4>
+    <ul>
+      <li>而家 28 tick 底線只係登記招式時查。新做法：畫預警嗰刻，乘晒所有倍數之後再夾：普通招式 >= 28 tick、招牌 >= 32、Lv5 英雄同任何第二個施法者 >= 36、大招前搖 60；每場第一次出每個招式 +10 tick。每次夾都寫 log。已見過規則 24 tick 唔郁。呢份計劃速度唔掂預警，所以夾係保險，唔係平衡工具。</li>
+      <li><b>呢個同你早前嘅願望相反</b>：你 2026-12-03 話想高層預警短啲（「幾時」未講）。第二版冇縮短任何預警，仲加時間（招牌 32、英雄 36、每個招式第一次 +10 tick）。呢啲底線係<b>我哋嘅建議，同你嘅願望相反</b>，唔係已定：Q5 (e) 問你。</li>
+    </ul>
+    <h4>同時預警上限</h4>
+    <ul>
+      <li><b>算「一次施放」，唔算形狀</b>：一次施放由預警畫出嗰刻到最後一下命中，佔一格（流星雨 12 個圈、審判之印 5 個印、寶庫一波，都係一格）。</li>
+      <li>佔格：每個有傷害嘅 Boss 招式；每個 Boss 放嘅人類大招；平行招式（par）每個頭一格（七頭蛇兩個頭吐息 = 2 格）；莉莉圖夢迴幽靈重放，淨係喺發射前最後 <b>28 tick</b> 先佔一格（幽靈由淡變成全紫預警色，然後命中；之前嗰個淡幽靈唔佔格）；嗰刻上限已滿，幽靈就淡出唔發射（寫 log）；Boss 大招由前搖到特效完佔 <b>2 格</b>。</li>
+      <li>唔佔格，但有自己上限：<b>滯留區域</b>（毒池、熱病區、花床、沙池、燒緊嘅斷頸、靈魂場、雨池）：每場最多 4 個同時存在，同約 25% 場地面積；第五個出現時最舊嗰個消失。神獸同英雄嘅區域都入同一個預算。無傷害提示（影子圈、風向箭咀、集氣條、名牌柱標記）唔佔。</li>
+      <li><b>上限數值</b>：守衛每場 3 格（聯Boss戰兩個身體共用 3 格，神獸等，第30層 Boss 先）；超出嘅招最多等 40 tick，之後今個循環跳過。寧錄王 <span class="mk prop">建議</span> <b>4 格</b>，同獅子或英雄共用。你自己嘅原話只係後期階段「同時最多 3-4 個技」 <span class="mk own">你決定咗 2026-12-03</span>；「4」呢個數字同下面全部都係我哋嘅建議（Q4）。
+        <ul>
+          <li><b>上限限住乜</b>：獅子同英雄嘅招（佢哋要等，之後跳過），同滯留區域預算。<b>唔限住乜</b>：寧錄王自己嘅招永遠唔使等；佢嘅節奏（6 秒 x1 / 3 秒 x1 / 4 秒 x2 / 2 秒 x2）同天墜係你已定嘅規則，呢度唔改。</li>
+          <li><b>最壞情況</b>：2 秒 x2 時佢每秒開一招；袋入面嘅大招由預警到最後一下命中約 2 至 6 秒（流星雨最長）。所以寧錄王一個人已經可以同時有約 4 至 6 個活招，天墜前搖時（佔 2 格）約 6 至 8 格，仲未計最多 4 個滯留區域。獅子 / 英雄喺佢跌到 4 格以下之前乜都唔出。佢自己 4 至 6 個招同時，仲算唔算你話嘅「3-4 個一齊」，要睇每招有幾長：喺測試服驗證 9 量；太多嘅話，係問你（Q4 b），唔係靜靜哋改你嘅節奏。</li>
+        </ul>
+      </li>
+      <li><b>Lv5 結論</b>（收窄咗）：英雄仲企住嘅時候，單人睇得清，前提係 (1) 上限按施放計，而且喺寧錄王出滿格時擋住英雄、(2) 每個施法者有自己預警顏色、(3) 英雄預警唔少過 36 tick、(4) 區域預算守住。兩隻英雄都倒低之後（2 秒 x2，寧錄王自己），密度就係你已定嘅設計，上限唔限住佢：<b>紙面上我哋唔可以話呢段睇得清</b>，只靠 clone 試玩判斷（測試服驗證 9 會記佢嘅活招）。喺 clone 試玩之前未證實，<b>冇呢個就唔好出 Lv5</b>。</li>
+    </ul>
+  </div>
+
+  <h3 class="sub-title">Boss 放嘅人類大招 <span class="mk prop">建議</span></h3>
+  <ul>
+    <li>先揀 Boss 自己嘅記憶技（跟 <code>pbt_bless.js</code> 嘅配對）。</li>
+    <li>同一組入面唔重覆；同一隻大招最多喺 3 隻 Boss 身上出現。</li>
+    <li>Boss 版傷害係玩家版嘅 60%，受害者上限照計，佔一格預警，用 Boss 自己嘅造型重放。</li>
+    <li>Boss 放嘅時空鎖鏈唔會凍死你，只係慢 60%。</li>
+    <li>大天使只當自我回血，用寧錄王嘅規則（每秒 1%、10 秒、隔 40 秒、唔會無敵）。</li>
+    <li>唔用：戰神降臨（你話寧錄王唔用）、時光回溯、封印·大天使領域。</li>
+    <li>開場 INTRO 會出標題「XX 習得了：…」；血條圖示第一版唔做（原版血條只可以靠資源包字型顯示，要等你嘅自訂血條，Q12）。</li>
+  </ul>
+  <div class="tbox" tabindex="0" role="region" aria-label="Boss 人類大招表，可以左右掃">
+    <table class="t-wide">
+      <thead><tr><th>Boss</th><th>Lv3 / Lv4 第1招（記憶技）</th><th>第2招</th><th>Lv5 第3招</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">帕祖祖</th><td>天穹獵殺</td><td>崩天連擊（俯衝連擊）</td><td>死亡雷射（變成熱風光柱）</td></tr>
+        <tr><th scope="row">恩奇都</th><td>獸王</td><td>裂界踐踏</td><td>亡者軍勢（變成泥人軍）</td></tr>
+        <tr><th scope="row">吉爾伽美什</th><td>最終審判（王之財寶本身已係佢嘅招牌）</td><td>時空鎖鏈（變成<b>金印封身</b>：目標腳下地面先亮一個金印印記 32 tick，之後一個巨型金色圓筒印章（烏魯克）壓落，滾過一次；慢 60% 3 秒；慢緊嗰陣印章花紋以金光留喺玩家盔甲上）</td><td>末日流星雨（只喺第3階段）</td></tr>
+        <tr><th scope="row">莉莉圖</th><td>千影殺陣</td><td>血月蝕天</td><td>五線譜舞台（變成夢之搖籃曲）</td></tr>
+        <tr><th scope="row">穆什瑪赫</th><td>死亡雷射（沿最長嗰條頸）</td><td>冰葬（變成毒潮：毒浪落下、慢場、爆炸）</td><td>末日流星雨（變成毒迫擊）</td></tr>
+        <tr><th scope="row">冥后</th><td>亡者軍勢（受 maxAdds 限制）</td><td>最終審判</td><td>時空鎖鏈（變成冥府之鎖）</td></tr>
+        <tr><th scope="row">拉瑪什圖</th><td>血月蝕天</td><td>天穹獵殺（變成獅母夜啼：骨片）</td><td>崩天連擊（打落單嗰個；單人就係你）</td></tr>
+        <tr><th scope="row">洪巴巴</th><td>時空鎖鏈（變成根鎖：纏根、慢 60%）</td><td>獸王（變成林王咆哮）</td><td>冰葬（變成雪松山崩）</td></tr>
+        <tr><th scope="row">塞彌拉彌斯</th><td>裂界踐踏（變成根海裂地）</td><td>亡者軍勢（變成枯花侍女：原版傀儡身體，唔用 foliaath）</td><td>大天使（變成大地祝福：自我回血，用寧錄王規則）</td></tr>
+        <tr><th scope="row">阿薩格</th><td>末日流星雨（只落喺佢熱力圈外面）</td><td>裂界踐踏（拉向熱力圈）</td><td>死亡雷射（由一隻眼射出）</td></tr>
+        <tr><th scope="row">寧錄王</th><td colspan="3">已定嘅洗牌袋 <span class="mk own">你決定咗</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">用量：死亡雷射、裂界踐踏、亡者軍勢、時空鎖鏈、末日流星雨各 3 隻 Boss；其餘 1 至 2 隻。Lv4 你寫「更多技」冇數字，我哋 keep 2 招同 Lv3 一樣（Q12）。</p>
+</section>
+
+<!-- ========== 10. 要寫幾多新 code ========== -->
+<section id="code">
+  <h2 class="sec-title">要寫幾多新 code</h2>
+  <p>S 細、M 中、L 大。全部以 <code>tower_full_38</code> 嘅 live code 查過；code 同文件唔同嗰度，以 code 為準。</p>
+
+  <h3 class="sub-title">一個難度 id，同白名單覆蓋 <span class="mk prop">建議 M</span></h3>
+  <ul>
+    <li><b>每局一個新欄位 <code>run.diff</code>（1 至 5）</b>。唔可以叫 <code>level</code>：<code>run.level</code> 已經係小怪等級。</li>
+    <li><b>同種子一齊存同還原</b>：run slot 嘅 <code>shared</code> 加 <code>diff</code>；續玩時喺還原種子嗰行一齊讀返。隊伍本來就會將所有 shared key 複製入每個在場成員嘅 slot，所以 <code>diff</code> 跟住隊伍。冇 <code>diff</code> 嘅舊 slot 當 Lv2（而家數值）續玩（測試服驗證 5）。</li>
+    <li><b>點解唔可以收埋喺 <code>pbtf_tune</code> 入面</b>：佢冇 run 參數，回傳全域快取值；約 95 個直接呼叫、連包裝共 118 個呼叫點、22 個檔，有啲喺事件處理器入面，冇「現在嘅 run」可以設。隱藏全域會漏上一局嘅級別，兩條 lane 同一 tick 跑唔同級最慘。（初稿「喺 pbtf_tune 設覆蓋」錯咗。）</li>
+    <li><b>設計</b>：<code>PBT_DIFF</code> 表 <code>DIFF[level][key] = { mode: 'mul' | 'set', v }</code>，只覆蓋白名單 key；新讀取函數 <code>pbt_dtune(run, key, def)</code> 返回全域值加覆蓋；冇 run 或者唔喺白名單就返全域值；永遠唔寫快取。只有列明嘅讀取位改用 <code>pbt_dtune</code>。admin 嘅 <code>tune</code> 指令仍然顯示同設全域值，另加一行印出某局嘅有效表。</li>
+    <li>起之前先查：全域 <code>bossEnrage</code> 優先過每行嘅值；如果 live 有設，所有 Boss（寧錄王都）都會被拉平。要讀 live tune 列表。</li>
+  </ul>
+  <div class="tbox" tabindex="0" role="region" aria-label="白名單 key 表，可以左右掃">
+    <table class="t-wide">
+      <thead><tr><th>Key</th><th>模式</th><th>Lv1</th><th>Lv2</th><th>Lv3</th><th>Lv4</th><th>Lv5</th><th>備註</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>mobHpRun</code>（新）</th><td>mul</td><td>0.894</td><td>1</td><td>1.225</td><td>1.58</td><td>2.236</td><td>sqrt(p)，淨係小怪；取代 <code>easeF</code> 嘅 10..400 範圍（250% / 500% 唔再靜靜哋跌返）</td></tr>
+        <tr><th scope="row"><code>mobDmgRun</code>（新）</th><td>mul</td><td>0.894</td><td>1</td><td>1.225</td><td>1.58</td><td>2.236</td><td>同上</td></tr>
+        <tr><th scope="row"><code>bossHpMul</code>（已有，預設 1）</th><td>mul</td><td>0.87</td><td>1</td><td>1.28</td><td>1.73</td><td>2.63</td><td>p^0.6，乘喺而家全域值上面（Q6）</td></tr>
+        <tr><th scope="row"><code>bossDmg</code>（已有，預設 1）</th><td>mul</td><td>0.91</td><td>1</td><td>1.18</td><td>1.44</td><td>1.90</td><td>p^0.4；<code>ctx.dmgMul</code> 到每行守衛</td></tr>
+        <tr><th scope="row"><code>assassinMul</code>（已有，admin 0..300）</th><td>set</td><td>0</td><td>100</td><td>250</td><td>300</td><td>300</td><td>300 係 admin 上限</td></tr>
+        <tr><th scope="row"><code>elChance1..4</code>（已有）</th><td>mul，上限 1.0</td><td>1</td><td>1</td><td>2</td><td>3</td><td>5</td><td>嚴格讀「多2倍 / 多4倍」（Q11）；每段 <code>elMax</code> 可能要升</td></tr>
+        <tr><th scope="row"><code>bossGap</code>（已有）</th><td>mul</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>普通招式唔變；key 留低等 Q5 改</td></tr>
+        <tr><th scope="row"><code>bossMoveCd</code>（新，B1）</th><td>mul</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>同上（Q5）</td></tr>
+        <tr><th scope="row"><code>bossSigCd</code>（新，B1）</th><td>mul</td><td>1.0</td><td>0.67</td><td>0.5</td><td>0.5</td><td>0.33</td><td>1 / s</td></tr>
+        <tr><th scope="row"><code>bossGaugeS</code>（新，B2）</th><td>set</td><td>48 秒</td><td>32 秒</td><td>24 秒</td><td>24 秒</td><td>16 秒</td><td>48 秒 / s；王 120 秒 / s，Lv4 60 秒、Lv5 40 秒（Q4）</td></tr>
+        <tr><th scope="row"><code>bossUltGapS</code>（新，B2）</th><td>set</td><td>30 秒</td><td>20 秒</td><td>15 秒</td><td>15 秒</td><td>10 秒</td><td>30 秒 / s</td></tr>
+        <tr><th scope="row"><code>bossPlayerUltCdS</code>（新，B5）</th><td>set</td><td>-</td><td>-</td><td>30 秒</td><td>30 秒</td><td>20 秒</td><td>60 秒 / s</td></tr>
+        <tr><th scope="row"><code>bossEnrage</code>（新，B1）</th><td>規則</td><td colspan="5">每場：行嘅值 x max(1, sqrt(W))，見「五級難度」</td><td></td></tr>
+        <tr><th scope="row"><code>elemMul</code>（新，K7）</th><td>set</td><td>1</td><td>2</td><td>2.5</td><td>3</td><td>3</td><td>元素遞增（未起），K7 前關</td></tr>
+        <tr><th scope="row"><code>payLevelMul</code>（新，K5）</th><td>set</td><td>1</td><td>2</td><td>3.5</td><td>5.5</td><td>8</td><td>獎勵方案 A（Q7）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">呢個表闊，左右掃。唔係 tune key、直接寫喺 run 上面嘅（開局由級別寫一次，同 <code>diff</code> 一齊存）：<code>run.top</code>（30 / 32）、<code>run.groupDraw</code>（固定 / 抽組 / 逐層）、<code>run.link</code>、<code>run.ultN</code>（0 / 2 / 3）、<code>run.king</code>。</p>
+
+  <h3 class="sub-title">你嘅每一行點對應 code</h3>
+  <div class="tbox" tabindex="0" role="region" aria-label="每行對應 code 表，可以左右掃">
+    <table class="t-wide">
+      <thead><tr><th>行</th><th>淨係數據？</th><th>查到嘅細節</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">最高層數 30</th><td><b>唔係 [新 M]</b></td><td>讀 <code>PBT_CFG.lastFloor</code> 嘅地方：pbt_core.js 約 45 個，加面板總數（顯示會寫「/32」）。陷阱：<code>pbt_bossIdOf</code> 喺 <code>lastFloor</code> 返回寧錄王；計劃永遠寫 <code>run.bosses['32']</code>，所以 30 層嘅局唔可以有寧錄王條目俾榜單或成就數。通關旗由獎勵（<code>clear</code>）對 <code>clearFloors: 32</code> 得出；全部要跟 <code>run.top</code>。</td></tr>
+        <tr><th scope="row">強度（小怪）</th><td>唔係 [新 S]</td><td><code>mobHpRun</code> / <code>mobDmgRun</code> 疊喺現有 <code>easeF</code> 表上面。</td></tr>
+        <tr><th scope="row">強度（Boss）</th><td>覆蓋之後係數據 [S]</td><td><code>bossHpMul</code> / <code>bossDmg</code> 已經存在，已經餵到每個守衛（初稿話搵唔到：錯，C1）；run 嘅 p 喺嗰度乘入去。</td></tr>
+        <tr><th scope="row">元素怪</th><td>唔係，未起 [M]</td><td>冇元素遞增。K7 同測試服驗證 12 之前 <code>elemMul</code> 保持 1；揀級畫面會講明。</td></tr>
+        <tr><th scope="row">暗殺怪</th><td>數據（<code>assassinMul</code>）</td><td>暗殺怪由第15層起，實數受施法者比例同可用池限制。</td></tr>
+        <tr><th scope="row">精英比例</th><td>數據，有上限</td><td><code>elChance</code> 縮放，上限 1.0；每段 <code>elMax</code>（每波最多 6 隻）同 <code>laneCap</code> 12 仍然綁住，所以「多」係比例大啲，唔係數量多。</td></tr>
+        <tr><th scope="row">抽組</th><td>唔係 [新 S]</td><td>而家 <code>pbt_bossPlanPure(seed, pools)</code> 逐層各自 hash。K3 加組表同一次有種子嘅抽組；Lv4/5 保持逐層 hash（Q10）。</td></tr>
+        <tr><th scope="row">聯Boss技</th><td>唔係 [S 至 L]</td><td>G2 用 part（<code>api.part</code>、kernel 血量）；G1 完整版要 B8（fight group）。</td></tr>
+        <tr><th scope="row">額外 Boss 技</th><td>唔係 [新 L]（B5）</td><td>live code 入面冇，連寧錄王都冇。</td></tr>
+        <tr><th scope="row">大技速度</th><td>部分</td><td><code>bossGap</code> 已有；招牌間隔、集氣、狂暴係新 key（B1、B2）。28 tick 底線淨係喺登記行嗰陣查，B1 加跑時夾住。</td></tr>
+        <tr><th scope="row">寧錄王</th><td>唔係 [L]，<b>live code 入面冇</b></td><td>已定嘅 Lv4 寧錄王淨係設計：獅子做真第二隻 Boss、玩家超稀有大招洗牌袋。<code>pbt_boss_nimrod.js</code> 冇獅子、冇袋、冇洗牌。Lv4 要 B5（袋）同 B8（第二身體）；Lv5 要 B8 加英雄套。起好之前 Lv4 同 Lv5 喺揀級入面鎖住。</td></tr>
+        <tr><th scope="row">獎勵</th><td>新 [S]</td><td><code>pbtm_payPure</code> 加 <code>payLevelMul</code>；<code>clearFloors</code> 跟 <code>run.top</code>；每級賬 key。</td></tr>
+        <tr><th scope="row">入口 Boss 預覽</th><td>新 [S]，數據面</td><td>見下面。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub-title">幾時抽守衛，入口畫面真係睇到咩 <span class="mk prop">建議</span></h3>
+  <ul>
+    <li>種子喺 run 物件建立嗰刻整（除非傳入），即時寫入 slot。守衛計劃 <code>run.bosses</code> 係懶抽：第一次 <code>pbt_go</code>、層與層之間、或者 <code>pbt_bossIdOf</code> 要用嗰陣。抽法有決定性，用嗰刻 kernel 已登記嘅行；未審核嘅行（塞彌拉彌斯、阿薩格喺 OFF）唔喺池入面。計劃存喺 <code>shared.bosses</code>，續玩會留住。<b>所以開局之前冇計劃存在。</b></li>
+    <li>技術選項：玩家確認級別嗰刻就整種子，跑 <code>pbt_bossPlanPure</code>，顯示真實抽果，再用嗰個種子開局（建構子接受種子）。我哋預設隱藏抽果（Q10）。</li>
+  </ul>
+  <div class="tbox" tabindex="0" role="region" aria-label="入口預覽表，可以左右掃">
+    <table class="t-wide">
+      <thead><tr><th>級</th><th>計劃</th><th>開局前預覽可以顯示咩</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Lv1</th><td>固定第1組</td><td>三隻真 Boss（吉爾伽美什 / 恩奇都 / 帕祖祖），有名、完整顯示</td></tr>
+        <tr><th scope="row">Lv2</th><td>第1至2組抽一組</td><td>兩組都顯示，標「其中一組」；抽中嗰組隱藏</td></tr>
+        <tr><th scope="row">Lv3</th><td>第1至3組抽一組</td><td>三組同樣；第3組淨係喺塞彌拉彌斯審核咗、已登記期間顯示（預覽讀同一個池函數，永遠唔用固定列表）</td></tr>
+        <tr><th scope="row">Lv4</th><td>逐層抽</td><td>每層剪影加問號，停留顯示池（第10層 {帕、拉、莉、阿（如已審核）}、第20層 {恩、穆、洪}、第30層 {吉、冥、塞}）；寧錄王完整顯示</td></tr>
+        <tr><th scope="row">Lv5</th><td>逐層抽</td><td>同 Lv4；形態 3 顯示「吉 / 冥 / 塞 之中兩隻」（視乎第30層抽果）</td></tr>
+        <tr><th scope="row">任何級，續玩</th><td>已抽</td><td><code>shared.bosses</code> 嘅真實計劃；打低咗嘅 Boss 有標記</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub-title">難度同單局框架</h3>
+  <div class="tbox" tabindex="0" role="region" aria-label="難度 code 清單，可以左右掃">
+    <table class="t-wide">
+      <thead><tr><th>#</th><th>項目</th><th>大小</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">K1</th><td><code>run.diff</code> 同種子一齊存同還原；白名單覆蓋 <code>PBT_DIFF</code> 同讀取函數 <code>pbt_dtune(run, key)</code>，只切換列明嘅讀取位（約 10 個呼叫點，估計）。冇隱藏「現在嘅 run」。</td><td>M</td></tr>
+        <tr><th scope="row">K2</th><td><code>run.top</code>（30 / 32）取代約 45 個 pbt_core 讀取位同面板總數。王判定「第32層同 <code>run.king</code>」。30 層局唔寫 <code>run.bosses['32']</code>。通關旗同 <code>clearFloors</code> 跟 <code>run.top</code>，所以成就同榜單將 30 層通關當嗰級嘅通關。</td><td>M</td></tr>
+        <tr><th scope="row">K3</th><td>組表同 <code>pbt_bossPlanOf</code> 入面有種子抽組；Lv4/5 保持逐層 hash；阿薩格淨係 Lv4/5 入池（Q10）。</td><td>S</td></tr>
+        <tr><th scope="row">K4</th><td><code>mobHpRun</code> / <code>mobDmgRun</code>；Boss p 折入 <code>bossHpMul</code> / <code>bossDmg</code>。</td><td>S</td></tr>
+        <tr><th scope="row">K5</th><td>獎勵：<code>payLevelMul</code>、失敗規則、每級首通、每級賬 key、<code>clearFloors</code> = <code>run.top</code>；碎片階（見「獎勵同碎片」）。</td><td>S；連碎片 M</td></tr>
+        <tr><th scope="row">K6a</th><td><b>後備揀級</b>：喺現有 present 箱嘅 hub 加多一行，循環 Lv1 至最高已解鎖級別；加 <code>/pbtower diff &lt;n&gt;</code> 俾 admin 同 headless gate。鎖住嘅級顯示「即將上線」。</td><td>S</td></tr>
+        <tr><th scope="row">K6b</th><td>你嘅一個場景客戶端入口畫面加 Boss 預覽（入口重設計，先出 mockup，起之前要你 yes）。讀同一個池同鎖狀態。唔係擋路。</td><td>入口工作（客戶端）</td></tr>
+        <tr><th scope="row">K7</th><td>元素遞增加 <code>elemMul</code>；先過測試服驗證 12；可以由步驟 1 並行（2026-12-05 reset 已過）。</td><td>M</td></tr>
+        <tr><th scope="row">K8</th><td>樓層安全計時 = 每場「狂暴 + 失敗等待 + 60 秒」。</td><td>S</td></tr>
+        <tr><th scope="row">A1</th><td>每隻 Boss 自己場地：用 Boss id 做 key，唔係按角色畫（現有 <code>pbtf_arenaChoosePure</code> 唔理 Boss）。每隻自己浮島 <span class="mk own">你決定咗 2026-12-03 08:51 UTC</span>；寧錄王島（第二版）已接受，未裝。起每隻島係另一份建築工。</td><td>M（code）+ 島</td></tr>
+        <tr><th scope="row">M1</th><td>Boss 模型變 entity，逐隻（replica 模型做緊）：entity（GeckoLib / EntityJS）、hitbox、預警動畫掛鉤。機制先喺現有身體起，之後換身體。</td><td>每隻 M</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">A1 場地形狀影響邊度：拉瑪什圖落點（地板最少 30 格闊，牌喺中心 14 格內）；洪巴巴 24 格衝撞同樁（X 向最少 28 格直路；lane 箱淨係 z -64..64）；帕祖祖風眼喺每個羅盤方位嘅邊；吉爾伽美什王座同天秤柱喺 X 兩端；冥后拱門喺邊；塞彌拉彌斯露台喺頭頂；阿薩格石像（只展示）；寧錄王樓梯同王座（已定）。</p>
+
+  <h3 class="sub-title">Boss kernel（共用）</h3>
+  <div class="tbox" tabindex="0" role="region" aria-label="Boss kernel code 清單，可以左右掃">
+    <table class="t-wide">
+      <thead><tr><th>#</th><th>項目</th><th>大小</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">B1</th><td>經 <code>pbt_dtune</code> 按級縮放（招牌間隔、集氣、狂暴規則；<code>bossGap</code> / 招式 cd 保持 x1，除非 Q5 話改）。<b>跑時預警夾住</b>（見「五級難度」）。</td><td>S</td></tr>
+        <tr><th scope="row">B2</th><td>大招集氣條：時間充氣 48 秒 / s（王 120 秒 / s）、打中份額上限、第一個大招保證喺 50% 血、30% 下限直到特效完、行完招先放、60 tick 前搖、最短間隔 30 秒 / s。顯示：第二條原版血條經 <code>api.bar(B, slot, ...)</code>（原版 <code>ServerBossEvent</code>），唔使客戶端 mod。你 2026-12-03 接受嘅自訂血條（階段記號、血條下面嘅集氣）<span class="mk own">你決定咗</span>係另一份客戶端工 <b>B2c</b>。</td><td>kernel M + 血條 S；B2c = M 客戶端</td></tr>
+        <tr><th scope="row">B3</th><td><b>預警上限</b>（定義見「五級難度」）：按施放計（par 頭同幽靈重放各算）、大招 = 2 格、滯留區域預算分開（4 個同時、約 25% 地板）；每個守衛戰 fight group 3 格，寧錄王戰 4 格且佢自己嘅招唔使等；等咗最多 40 tick 就今個循環跳過。每個施法者預警顏色。</td><td>一個身體 S（步驟 2）；有 fight group 之後 M</td></tr>
+        <tr><th scope="row">B4</th><td>BREAK 內嘅劇情系統：多個講者、標題 / 字幕時間（見聯Boss技）、光柱、按「今局打低過」換對白、睇過嘅劇情播短版；BREAK 時間唔計入狂暴、時鐘、集氣。</td><td>M</td></tr>
+        <tr><th scope="row">B5</th><td>Boss 放嘅人類大招做 kernel kind（60% 傷害、上限、自己造型），逐 Boss 有種子。<b>同寧錄王袋共用，都未起</b>。INTRO 標題用文字列出。血條圖示取消；可選 B5i（資源包字型 + AutoModpack 推送），或者同 B2c 一齊。</td><td>L（B5i：S）</td></tr>
+        <tr><th scope="row">B6</th><td>Kernel 打玩家召喚物，重用 <code>pbtmr_isSummon</code>、<code>pbtr_isSummonType</code> / <code>pbtr_summonOwner</code>；要繞過 <code>pbtb_onDamage</code> 嘅玩家受害者上限分支。召回掛鉤做瘟疫清除同徵召鎖鏈（<code>pbtr_recall</code>）。</td><td>S</td></tr>
+        <tr><th scope="row">B7</th><td>聯規則輔助：夥伴活住時血量下限、距離傷害連結、悲痛窗口、花床護盾 <code>takenMul</code>、B2 嘅 30% 大招下限。全部掛喺一個掛鉤：LivingDamageEvent LOWEST 嘅 <code>pbtb_onDamage</code>。<b>淨係測試服驗證 1 過咗先係 S</b>；否則逐 tick 夾血量，M。</td><td>S / M</td></tr>
+        <tr><th scope="row">B8</th><td><b>Fight group</b>：將 fight 由 <code>PBTB.fights[runId]</code>（第二次開被拒 <code>why:'running'</code>）改成 runId 加 slot 嘅 group：一個合併 END（淨係 group 勝利規則達成先結束）、一個合併賬（<code>dealt</code> / <code>dmgTaken</code>）、一套血條、每 group 一個集氣同預警上限。每個 Boss 檔入面嘅 <code>api.boss(runId)</code> 呼叫者都要問 group。獅子（Lv4）、Lv5 英雄、G1 完整恩奇都都要。</td><td>L（上限）</td></tr>
+        <tr><th scope="row">B9</th><td>偵測掛鉤，分四份，跟需要佢嘅 Boss 一齊起：B9a 步驟 2、B9b 步驟 3、B9c 步驟 5、B9d 步驟 6。吉爾伽美什架勢同裁決命中 / 閃現（S）；洪巴巴距離因數（S）；<b>DoT 傷害類型</b>（拉瑪什圖塗花、洪巴巴枯萎、塞彌拉彌斯花苞、吉爾伽美什排除；M，測試服驗證 1）；<b>對守衛施 CC</b>（恩奇都野性；測試服驗證 3 見到每個 CC 喺同一個可讀位置就 S，否則 M）；莉莉圖逐玩家位置紀錄做夢影（S）；阿薩格遮擋幾何（S）。</td><td>每個 S；DoT M；CC S/M</td></tr>
+        <tr><th scope="row">B10</th><td>咒：疊層正面毒（七頭蛇，S）；解封<b>一個</b>祝福（<code>api.mute</code> / <code>api.unmuteAll</code> 已存在，S）；<b>減回血（拉瑪什圖熱病）：先測試服驗證 4</b>，後備「熱病期間受傷 +X%」（S）。</td><td>每個 S</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><b>每隻 Boss 自己嘅工作</b>（B 項以外）：帕祖祖四隻翼 part、風表、風眼、龍捲柱 / 天槍展示（S-M）；拉瑪什圖 <code>tile_catch</code> kind、落單成員選擇器、熱病光環、假牌（M）；莉莉圖影子提示、夢迴重放、夢影（S-M）；阿薩格已審核小怪、眼 part、石像（S + 審核）；恩奇都符文板 part（S）；七頭蛇頭骨頭對應（M，等 M1）；洪巴巴樁、撞擊判定、咆哮封口、鹿角光束、符文光（S-M）；吉爾伽美什天秤展示同貪婪砝碼（S）；冥后徵召加冥心 part（M）、逆生之儀（M）、拱門同門展示、洪流光束（S-M）；塞彌拉彌斯花裙花苞同代幣（M）、計時花床、露台、瀑布柱（M）、VET 行（S）；G3 踩踏掛鉤、雨池、花床護盾、洪巴巴聯Boss傀儡（M）；寧錄王 Lv5 英雄行加身份規則（M）。</p>
+
+  <h3 class="sub-title">起嘅次序：依賴鏈，邊一步開邊一級</h3>
+  <ul>
+    <li>K1 → K2、K3、K4、K5、B1（每個級別數字都經 <code>pbt_dtune</code>）。</li>
+    <li>K1 + K2 + K3 + K4 + K5 + K6a + K8 → 步驟 1 可以出。K6b（客戶端畫面）唔擋路。</li>
+    <li>測試服驗證 1 → B7（連 B2 嘅 30% 大招下限，所以 B7 同 B2 一齊出）、G1 地板、B9a（吉爾伽美什架勢 / 裁決命中要分得出 DoT）同每個 DoT 類型規則（第3組、吉爾伽美什排除）。驗證 3 → 恩奇都 CC 掛鉤（B9a）。驗證 4 → 減回血（否則後備）。驗證 11 → B6。驗證 5、6、7 → 步驟 1 先出。</li>
+    <li>B9 按需要佢嘅 Boss 分開：<b>B9a</b>（吉爾伽美什架勢 / 裁決命中同閃現、DoT 傷害類型、對守衛施 CC 做恩奇都 Lv2 起嘅野性）→ 步驟 2；<b>B9b</b>（莉莉圖逐玩家位置紀錄，佢嘅大招）→ 步驟 3；<b>B9c</b>（洪巴巴距離因數）→ 步驟 5；<b>B9d</b>（阿薩格遮擋幾何）→ 步驟 6。Lv5 吉爾伽美什英雄重用 B9a。</li>
+    <li>B6（打召喚物 + 召回掛鉤）→ 帕祖祖 Lv2 嘅召喚物瘟疫同佢嘅召回答案（第1組，步驟 2）、冥后嘅徵召（第2組，步驟 3）：所以 B6 喺步驟 2 出。</li>
+    <li>B10（七頭蛇毒、解封一個、減回血）→ 第2組同 G2 聯Boss（步驟 3）、拉瑪什圖（步驟 5）。</li>
+    <li>B2 → B3 連大招一齊計。B5 → Lv3「2 個大招」行同寧錄王袋。</li>
+    <li>逐步檢查過需要：步驟 2 第1組 = B1、B2、B3、B6、B7、B9a；步驟 3 第2組 + G2 聯Boss = B4、B9b、B10（加步驟 2 嘅 B6、B7）；步驟 5 第3組 + G1 / G3 聯Boss = B4、B5、B7、B9a（DoT 類型）、B9c、B10、塞彌拉彌斯 VET；步驟 6 = 每 group 嘅 B3、B5、B8、B9d、阿薩格 VET；步驟 7 = 每 group 嘅 B3、B8、B9a。冇一步出一個套，而佢嘅項目要後面先有。</li>
+    <li>塞彌拉彌斯審核 + 第3組套 → Lv3 嘅三組抽。</li>
+    <li>B8（驗證 8）→ 獅子（Lv4）、Lv5 英雄、完整恩奇都。B3 per group（驗證 9）→ Lv5（冇上限就冇 Lv5）。</li>
+    <li>K7（驗證 12）→ Lv2-5 嘅元素行。A1 → 島距離（之前用通用場地）。M1 每隻 → 模型 part 機制。</li>
+  </ul>
+  <div class="tbox" tabindex="0" role="region" aria-label="起嘅次序表，可以左右掃">
+    <table class="t-wide">
+      <thead><tr><th>步</th><th>內容</th><th>玩家開到咩</th><th>內部測試階段？</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">0</th><td>測試服驗證 1、3、4、5、6、7、11、12（唔改玩家嘅嘢）</td><td>冇</td><td>係</td></tr>
+        <tr><th scope="row">1</th><td>K1-K5、K6a、K8</td><td><b>你嘅 Lv1</b> 全套（30 層、80%、冇暗殺怪、第1組固定、冇聯Boss），用而家嘅 Boss 套。<b>你嘅 Lv2，除咗</b>「元素怪多2倍」（要 K7）同「大技快50%」（要 B1 / B2；普通招式本來唔變）：揀級畫面會講明（Q11）。Lv3-Lv5 鎖住，顯示「即將上線」。</td><td>唔係：出</td></tr>
+        <tr><th scope="row">2</th><td>B1、B2（加原版第二條血條）、B3 單身體、<b>B6</b>（打召喚物、召回掛鉤）、<b>B7</b>（一個傷害掛鉤；帶 B2 嘅 30% 大招下限）、<b>B9a</b>（架勢 / 裁決命中、DoT 類型、CC 掛鉤）、第1組新技；佢嘅 clone gate 加驗證 2、10、11、13</td><td>Lv1 同 Lv2 得到重做嘅第1組（帕祖祖 Lv2 嘅召喚物瘟疫連召回答案、恩奇都 Lv2 起嘅野性、吉爾伽美什嘅架勢）、集氣條、Lv2 嘅大技速度全套</td><td>唔係：出</td></tr>
+        <tr><th scope="row">3</th><td>B4、<b>B9b</b>（莉莉圖位置紀錄）、B10、第2組新技、G2 聯Boss</td><td>Lv2 得到重做嘅第2組。<b>G2 聯Boss淨係內部</b>：Lv3 保持鎖住（會缺第3組同 2 個大招）</td><td>部分：G2 聯Boss內部</td></tr>
+        <tr><th scope="row">4</th><td>B5（Boss 放人類大招）</td><td>玩家冇新嘢（Lv1-2 冇）</td><td>係</td></tr>
+        <tr><th scope="row">5</th><td><b>B9c</b>（洪巴巴距離）、G1 聯Boss（part 版）、塞彌拉彌斯審核、第3組新技、G3 聯Boss</td><td><b>你嘅 Lv3 開</b>（三組抽、聯Boss、2 個大招）。元素同步驟 1 一樣，直到 K7。</td><td>唔係：出</td></tr>
+        <tr><th scope="row">6</th><td>B8 fight group、B3 per group、寧錄王改造：獅子（做 entity，M1）、袋（B5）、已定節奏；<b>B9d</b>（阿薩格遮擋幾何）、阿薩格審核；G1 完整恩奇都</td><td><b>你嘅 Lv4 開</b></td><td>唔係：出</td></tr>
+        <tr><th scope="row">7</th><td>Lv5 英雄（縮減套、身份規則、劇情、獎勵）、Lv5 每隻 Boss 規則</td><td><b>你嘅 Lv5 開</b></td><td>唔係：出</td></tr>
+        <tr><th scope="row">8</th><td>K7 元素遞增（驗證 12 過咗可以更早）</td><td>Lv2-5 嘅元素行開</td><td>唔係：出</td></tr>
+        <tr><th scope="row">任何時候</th><td>A1 每隻 Boss 島、M1 每隻模型，做好一隻換一隻</td><td>冇級別變化</td><td>換入</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>步驟 6 / 7 之前 Lv4 / Lv5 鎖住；而 Lv1-3 去到第30層就完，冇人見到寧錄王（Q9）。每步都走平時嘅 clone gate；每場聯Boss同步驟 7 仲要 headless gate 加你嘅試玩窗口。</p>
+
+  <div class="panel">
+    <h4>仲未做 / 仲開放</h4>
+    <ul>
+      <li>數字全部冇量過。淨係得一次你私人裝備嘅擊殺時間，喺而家 <code>bossHpMul 1.5</code> 調整之前；每級一局時間同額外身體比例（神獸 0.25、獅子 0.15、英雄 0.22，假設守衛專用嘅 <code>bossHpMul 1.5</code> 都乘到英雄；唔乘就 0.16）都係估計。</li>
+      <li>全域 <code>bossEnrage</code> 而家 live 有冇設未查（冇伺服器權限）；如果有，佢蓋過每行狂暴。</li>
+      <li>DoT 對直接傷害嘅偵測未證實；七條規則靠佢（測試服驗證 1）。</li>
+      <li>島幾何：樁位、牌落點、露台路線、風眼同拱門未對應真實島檔。</li>
+      <li>拉瑪什圖同塞彌拉彌斯嘅 live code 呢次改寫冇開過（用咗事實報告）；聯Boss嘅六人隊數字未模擬。</li>
+      <li>恢復價錢同提高上限之後，記憶樹總共吸幾多殘憶未計，所以方案 A / B 要幾多星期買空棵樹仍然開放。</li>
+      <li><code>assassinMul</code> 同逐記錄 <code>bossGap</code> 嘅確實讀取位未開；K1「約 10 個呼叫點」係估計。</li>
+      <li>Lv5 睇得唔睇得清係紙面結論，要 clone 試玩先確定。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ========== 11. 測試服驗證 ========== -->
+<section id="proofs" class="note">
+  <details>
+    <summary>要喺測試服驗證嘅嘢（13 個，全部喺 clone，冇一個掂 live）</summary>
+    <div class="nbody">
+      <ol>
+        <li><b>傷害路徑</b>：直接傷害同 DoT、召喚物、荊棘、反射逐個記 log。過 = DoT 分得出，血量下限守住 5%（唔過：B7 變 M，DoT 規則用後備）。</li>
+        <li><b>爆發下嘅地板</b>：一秒內全隊爆發喺 6%。過 = 地板撐住，<code>B.burst.booked</code> 記得啱。</li>
+        <li><b>對守衛施 CC</b>：每種 CC 逐個施。過 = 每個 CC 喺一個地方 2 tick 內讀到，完咗就清（否則 CC 掛鉤 M）。</li>
+        <li><b>減回血</b>：試每個候選屬性。過 = 一個候選令法術治療、吸血、再生都減至少 40%（否則用後備咒）。</li>
+        <li><b>級別 id 存檔還原</b>：Lv3 單人同組隊，離開、重啟、領隊缺席續玩。過 = diff 每次都係 3；舊 slot 當 Lv2。</li>
+        <li><b>覆蓋隔離</b>：兩條 headless lane 同時跑 Lv1 同 Lv5。過 = 冇串 lane，非白名單 key 等於全域值。</li>
+        <li><b>30 層完結</b>：Lv1 局跳去 F30 殺守衛。過 = 算通關、面板 /30、冇起 F31/32、榜單行帶級別。</li>
+        <li><b>Fight group</b>：寧錄王 + 獅子（或吉爾伽美什 + 恩奇都）。過 = 一個 END、兩個身體都入賬、獅子活住寧錄王停喺下限。</li>
+        <li><b>預警上限</b>：七頭蛇用 Lv5 表，之後 G1 group。過 = 永遠唔超上限、冇等過 40 tick、跳過少過 1/5、區域預算守住。</li>
+        <li><b>跑時預警夾住</b>：<code>tele</code> 30 同招牌 34 用 Lv5 表。過 = 每個值 >= 28、招牌 >= 32、第一次 +10。</li>
+        <li><b>Kernel 打召喚物</b>：召喚師加帕祖祖。過 = 每種召喚物認得主人、冇套玩家受害者上限、召回清走印。</li>
+        <li><b><code>phys_to_&lt;el&gt;</code> 轉換（K7）</b>：元素怪嘅攻擊以嗰個元素到達測試角色。</li>
+        <li><b>集氣血條</b>：兩人隊伍守衛，第二條原版血條。過 = 兩邊客戶端都喺血條下面見到，戰鬥完就消失。</li>
+      </ol>
+    </div>
+  </details>
+</section>
+
+<!-- ========== 備註 ========== -->
+<section id="note" class="note">
+  <details>
+    <summary>第二版改咗乜（原文 0.1）</summary>
+    <div class="nbody">
+      <p>第二版喺三輪檢查（你嘅計劃、code、試玩）同四份修補之後取代初稿。每行：呢次改咗乜。</p>
+      <ol>
+        <li><b>第3組全部重做</b>，由模型出發：拉瑪什圖接名牌（3.2）、洪巴巴被引入雪松樁、咆哮被封口、塞彌拉彌斯有花裙要剪；新 G3 聯Boss護盾每個花床 -15%。「最大血量最低」選擇器刪咗。DoT 永遠唔醫塞彌拉彌斯。</li>
+        <li><b>吉爾伽美什</b>：天之鎖改名（第二輪修補再改做金印封身，一個圓筒印章）；大招萬門歸王・天律換成黃金天秤・王裁（判定：住手）；反擊觸發寫得精確，老實叫做輕克，加烙印同克制獎勵。</li>
+        <li><b>莉莉圖</b>：判定改「跑贏夢影」，月亮留喺視線入面。</li>
+        <li><b>帕祖祖</b>有四隻打得爛嘅翼（每隻一個風向）；俯衝窗口露出翼；召回清走瘟疫；大招用龍捲柱同天槍重畫。<b>冥后</b>嘅徵召有答案（召回、可以打爛嘅部位：第二輪修補後係冥心，靈魂之心）；冥界開門重畫。</li>
+        <li><b>聯Boss</b>重新調到 45 至 70 秒目標：恩奇都連結血量係吉爾伽美什嘅 30%；G2 過路費同路線有時間；最後儀式永遠有 2 個圈；已自由 / 被鎖住一張變體表；神獸血量每個變體一樣；<b>每場劇情有真正時間預算</b>。</li>
+        <li><b>Lv5 英雄</b>縮到 12% 血量，每隻一條身份規則；每隻 Boss 一條 Lv5 規則（表喺各 Boss 頁）。</li>
+        <li><b>寧錄王</b>：已定規則原樣重述；我哋加嘅上限 4 同「2 秒 x3」標做建議，並且問咗（Q4）。</li>
+        <li><b>節奏表</b>字字跟你嘅話（Lv5 = 全額 x3；Lv1 / Lv2 普通招式唔變）；集氣基數 48 秒，保證第一個大招喺 50% 血；每級有時間預算同狂暴規則（寧錄王都有）；樓層安全計時；預警上限計施放唔計形狀，加分開嘅滯留區域預算；跑時預警夾住。</li>
+        <li><b>Code 對照重寫</b>：白名單覆蓋 <code>pbt_dtune(run, key)</code>，取代隱藏嘅現在 run；<code>run.diff</code> 同種子一齊存；列晒所有 <code>lastFloor</code> 讀取位；寧錄王獅子同袋<b>唔喺</b> live code（Lv4 / Lv5 鎖住直到起好）；fight group 重新 key；原版第二條血條；後備揀級畫面；13 個 clone 驗證；每隻 Boss 場地（A1）；模型變 entity（M1）；起嘅次序寫明邊一步開邊一級。</li>
+        <li><b>克制表</b>重做，每格有級別標記，刪走淨組隊格，每個重克喺局內都有答案。</li>
+        <li><b>三個靜靜哋做嘅決定</b>、Lv4 / Lv5 抽 Boss 字眼、寧錄王嘅弓而家係問題（Q2、Q10、Q4）。</li>
+        <li><b>新增：獎勵同記憶碎片</b>（五階，用數字驗過）。</li>
+        <li><b>復查之後嘅第二輪修補</b>（N1-N8、OP-02、OP-04、P4、P12）：起嘅次序重分（B6、B7、B9a 喺步驟 2，B9b-d 跟各自嘅 Boss）；Lv5 招牌週期跟 x3（刻名 6.7 秒、咆哮 8 秒、盛放 8 秒），一個明講例外（阿薩格）；三條普通招式級別規則寫明；寧錄王上限對佢自己嘅招老實講，Lv5 結論收窄；「你決定咗」標籤改正（上限數字、碎片意念、恩奇都唔講嘢有出處）；想要短啲預警嘅願望變成問題（Q5 e）；金門王枷 → 金印封身、天秤門 → 天秤柱、靈魂燈籠 → 冥心；Lv5 英雄比例 0.22 加假設，Lv5 寧錄王狂暴 752 秒；夢迴幽靈淨係最後 28 tick 佔格；Lv4/5 已自由神獸叫細獎勵（Q2）。</li>
+      </ol>
+    </div>
+  </details>
+</section>
+
+<footer>第二版 · 2026-12-05 · 資料來源：BOSS_REDESIGN_PROPOSAL_v2.md 同你嘅難度計劃（OWNER_LEVEL_SPEC_20261205.md）。</footer>
+
+</main>
+
+<script>
+(function () {
+  var bar = document.getElementById("bossbar");
+  if (!bar) return;
+  function setAll(open) {
+    var list = document.querySelectorAll("details.boss");
+    for (var i = 0; i < list.length; i++) { list[i].open = open; }
+  }
+  var a = document.createElement("button");
+  a.type = "button"; a.className = "btn"; a.textContent = "全部打開";
+  a.addEventListener("click", function () { setAll(true); });
+  var b = document.createElement("button");
+  b.type = "button"; b.className = "btn"; b.textContent = "全部收埋";
+  b.addEventListener("click", function () { setAll(false); });
+  bar.appendChild(a); bar.appendChild(b);
+})();
+</script>
+
+<script>
+/* folds (added by _tools/restructure_page.py): without scripts every block simply stays open */
+(function () {
+  var OPEN = ["\u4f60\u5605\u8868", "\u5169\u500b\u65b9\u6848", "\u8a18\u61b6\u788e\u7247"];
+  function mk(summaryNodes, summaryText, open) {
+    var d = document.createElement("details");
+    d.className = "fold";
+    var s = document.createElement("summary");
+    if (summaryNodes) { while (summaryNodes.firstChild) { s.appendChild(summaryNodes.firstChild); } }
+    else { s.textContent = summaryText; }
+    d.appendChild(s);
+    var b = document.createElement("div");
+    b.className = "fbody";
+    d.appendChild(b);
+    d.open = !!open;
+    return d;
+  }
+  function foldSection(id, allClosed) {
+    var sec = document.getElementById(id);
+    if (!sec) return;
+    var kids = Array.prototype.slice.call(sec.children);
+    var cur = null;
+    for (var i = 0; i < kids.length; i++) {
+      var el = kids[i];
+      if (el.tagName === "H3" && el.classList.contains("sub-title")) {
+        var t = el.textContent || "";
+        var open = false;
+        if (!allClosed) { for (var k = 0; k < OPEN.length; k++) { if (t.indexOf(OPEN[k]) >= 0) open = true; } }
+        cur = mk(el, "", open);
+        sec.replaceChild(cur, el);
+      } else if (cur && el.tagName !== "H2") {
+        cur.lastChild.appendChild(el);
+      }
+    }
+  }
+  foldSection("levels", false);
+  foldSection("rewards", false);
+  foldSection("code", true);
+  var m = document.getElementById("matrix");
+  if (m) {
+    var panels = [];
+    for (var j = 0; j < m.children.length; j++) { if (m.children[j].classList.contains("panel")) panels.push(m.children[j]); }
+    for (var p = 0; p < panels.length; p++) {
+      var d = mk(null, "\u9ede\u6a23\u6aa2\u67e5\u5462\u500b\u8868", false);
+      m.replaceChild(d, panels[p]);
+      d.lastChild.appendChild(panels[p]);
+    }
+  }
+})();
+</script>
+</body>
+</html>
